@@ -1,18 +1,25 @@
 "use client";
 
 import Image from "next/image";
+import { useViewMode } from "@/lib/view-mode";
 
 export default function ProductionCTA() {
+  const { lang } = useViewMode();
+  const hi = lang === "hi";
   return (
     <div className="w-full my-10 rounded-[4px] border border-gray-200/90 bg-white p-6 sm:p-8 text-center flex flex-col items-center shadow-2xs">
       {/* Heading (matches site sans font, reduced font size) */}
       <h3 className="text-lg sm:text-[19px] font-medium tracking-tight text-gray-950 mb-2 max-w-xl">
-        A team dedicated to fixing how India gets into college
+        {hi
+          ? "भारत में college admissions के तरीके को सुधारने के लिए समर्पित टीम"
+          : "A team dedicated to fixing how India gets into college"}
       </h3>
 
       {/* Subtext */}
       <p className="text-[13px] text-gray-600 leading-relaxed font-normal max-w-xl mb-3.5">
-        We are an ambitious independent team bringing together experience in large-scale software, AI systems, and education policy to create verified data systems, domain-trained AI, and public-scale admission infrastructure.
+        {hi
+          ? "हम एक महत्वाकांक्षी स्वतंत्र टीम हैं जो large-scale software, AI systems और education policy के अनुभव को एक साथ लाकर verified data systems, domain-trained AI और public-scale admission infrastructure तैयार कर रही है।"
+          : "We are an ambitious independent team bringing together experience in large-scale software, AI systems, and education policy to create verified data systems, domain-trained AI, and public-scale admission infrastructure."}
       </p>
 
       {/* Leadership attribution with profile photos */}

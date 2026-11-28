@@ -1,459 +1,225 @@
 "use client";
 
-import { useEffect, useRef, useState, useMemo } from "react";
-import Image from "next/image";
-import * as echarts from "echarts";
+import React, { useState } from "react";
+import {
+  RiCheckboxCircleFill,
+  RiUserAddLine,
+  RiFileCheckLine,
+  RiLock2Line,
+  RiShuffleLine,
+  RiRefreshLine,
+  RiBankCardLine,
+  RiRadarLine,
+  RiVerifiedBadgeLine,
+} from "react-icons/ri";
+import type { IconType } from "react-icons";
 import SuperadmissionWordmark from "@/components/SuperadmissionWordmark";
 
-interface StageData {
+interface StageItem {
   id: string;
   name: string;
   otherHrs: number;
-  superadmissionHrs: number;
-  description: string;
+  superHrs: number;
+  icon: IconType;
 }
 
-const STAGES: StageData[] = [
-  {
-    id: "reg",
-    name: "Registration",
-    otherHrs: 24.0,
-    superadmissionHrs: 3.5,
-    description: "DigiLocker auto-fill vs multi-portal manual form entry.",
-  },
-  {
-    id: "doc_verif",
-    name: "Documents Verification",
-    otherHrs: 72.0,
-    superadmissionHrs: 1.2,
-    description: "Automated DPI verification vs offline physical desk queues.",
-  },
-  {
-    id: "choice_lock",
-    name: "Choice Locking",
-    otherHrs: 14.0,
-    superadmissionHrs: 2.0,
-    description: "Single unified preference sheet vs disconnected portal lists.",
-  },
-  {
-    id: "round_1",
-    name: "Round 1",
-    otherHrs: 48.0,
-    superadmissionHrs: 6.0,
-    description: "Deterministic real-time allocation vs multi-day batch delays.",
-  },
-  {
-    id: "round_2",
-    name: "Round 2",
-    otherHrs: 36.0,
-    superadmissionHrs: 6.0,
-    description: "Instant seat reconciliation vs prolonged manual float rounds.",
-  },
-  {
-    id: "seat_accept",
-    name: "Seat Acceptance",
-    otherHrs: 24.0,
-    superadmissionHrs: 1.5,
-    description: "Instant digital fee escrow vs offline center reporting.",
-  },
-  {
-    id: "spot_round",
-    name: "Spot Round",
-    otherHrs: 18.0,
-    superadmissionHrs: 4.0,
-    description: "Live transparent seat radar vs static physical notice boards.",
-  },
-  {
-    id: "final_allot",
-    name: "Final Allotment",
-    otherHrs: 58.0,
-    superadmissionHrs: 4.0,
-    description: "Cryptographically signed admission pass vs manual office verification.",
-  },
+const STAGES: StageItem[] = [
+  { id: "reg", name: "Registration", otherHrs: 24.0, superHrs: 3.5, icon: RiUserAddLine },
+  { id: "verif", name: "Documents Verification", otherHrs: 72.0, superHrs: 1.2, icon: RiFileCheckLine },
+  { id: "lock", name: "Choice Locking", otherHrs: 14.0, superHrs: 2.0, icon: RiLock2Line },
+  { id: "r1", name: "Round 1", otherHrs: 48.0, superHrs: 6.0, icon: RiShuffleLine },
+  { id: "r2", name: "Round 2", otherHrs: 36.0, superHrs: 6.0, icon: RiRefreshLine },
+  { id: "accept", name: "Seat Acceptance", otherHrs: 24.0, superHrs: 1.5, icon: RiBankCardLine },
+  { id: "spot", name: "Spot Round", otherHrs: 18.0, superHrs: 4.0, icon: RiRadarLine },
+  { id: "final", name: "Final Allotment", otherHrs: 58.0, superHrs: 4.0, icon: RiVerifiedBadgeLine },
 ];
 
+const MAX_HRS = 72;
+const AVG_OTHER = STAGES.reduce((s, d) => s + d.otherHrs, 0) / STAGES.length; // 36.8 hrs
+const AVG_SUPER = STAGES.reduce((s, d) => s + d.superHrs, 0) / STAGES.length; // 3.5 hrs
+
+// 32 Tracker blocks (4 checkpoints per stage across 8 stages)
+const TRACKER_BLOCKS = STAGES.flatMap((stage, stageIdx) =>
+  Array.from({ length: 4 }, (_, subIdx) => ({
+    key: `${stage.id}-${subIdx}`,
+    stageIdx,
+    stage,
+    isBuffer: (stage.id === "r1" && subIdx === 2) || (stage.id === "spot" && subIdx === 1),
+  }))
+);
+
+function formatMultiplier(other: number, sup: number): string {
+  const ratio = other / sup;
+  return ratio >= 10 ? `${Math.round(ratio)}×` : `${ratio.toFixed(1)}×`;
+}
+
+function getSeverityGradient(other: number, sup: number): string {
+  const ratio = other / sup;
+  if (ratio >= 20) {
+    // Critical bottleneck eliminated (e.g. 60×)
+    return "bg-gradient-to-r from-red-600 to-rose-500 text-white";
+  }
+  if (ratio >= 10) {
+    // High impact (e.g. 16×, 15×)
+    return "bg-gradient-to-r from-orange-500 to-amber-500 text-white";
+  }
+  if (ratio >= 6.5) {
+    // Significant speedup (e.g. 8.0×, 7.0×, 6.9×)
+    return "bg-gradient-to-r from-amber-500 to-yellow-500 text-amber-950";
+  }
+  // Steady speedup (e.g. 6.0×, 4.5×)
+  return "bg-gradient-to-r from-emerald-600 to-teal-500 text-white";
+}
+
 export default function BenchmarkLineChart() {
-  const chartRef = useRef<HTMLDivElement>(null);
-  const chartInstance = useRef<echarts.ECharts | null>(null);
-  const [selectedStageIndex, setSelectedStageIndex] = useState<number | null>(null);
+  const [hoveredStageIdx, setHoveredStageIdx] = useState<number | null>(null);
+  const [hoveredBlockKey, setHoveredBlockKey] = useState<string | null>(null);
 
-  // Active stage details or overall aggregate
-  const activeDetails = useMemo(() => {
-    if (selectedStageIndex !== null && STAGES[selectedStageIndex]) {
-      const s = STAGES[selectedStageIndex];
-      return {
-        title: s.name,
-        otherHrs: `${s.otherHrs} hrs`,
-        superHrs: `${s.superadmissionHrs} hrs`,
-        desc: s.description,
-      };
-    }
-    return {
-      title: "All Stages",
-      otherHrs: "36.8 hrs avg",
-      superHrs: "3.5 hrs avg",
-      desc: "Total time required per candidate across a full admission cycle.",
-    };
-  }, [selectedStageIndex]);
-
-  useEffect(() => {
-    if (!chartRef.current) return;
-
-    if (!chartInstance.current) {
-      chartInstance.current = echarts.init(chartRef.current);
-    }
-
-    const chart = chartInstance.current;
-    const stageNames = STAGES.map((s) => s.name);
-    const otherData = STAGES.map((s) => s.otherHrs);
-    const superadmissionData = STAGES.map((s) => s.superadmissionHrs);
-
-    let option: echarts.EChartsOption;
-
-    if (selectedStageIndex === null) {
-      // 1. All Stages Overview (Smooth Comparative Line Curves)
-      option = {
-        backgroundColor: "transparent",
-        animationDuration: 700,
-        animationEasing: "cubicOut",
-        grid: {
-          top: 28,
-          right: 20,
-          bottom: 34,
-          left: 36,
-          containLabel: false,
-        },
-        tooltip: {
-          trigger: "axis",
-          backgroundColor: "#ffffff",
-          borderColor: "#e5e7eb",
-          borderWidth: 1,
-          padding: [8, 12],
-          textStyle: {
-            fontFamily: "'Inter', sans-serif",
-            fontSize: 12,
-            color: "#111827",
-          },
-          extraCssText: "box-shadow: 0 4px 16px -2px rgba(0, 0, 0, 0.08); border-radius: 6px;",
-          formatter: (params: unknown) => {
-            if (!Array.isArray(params) || params.length === 0) return "";
-            const first = params[0] as { axisValue?: string; value?: number };
-            const second = (params[1] ?? {}) as { value?: number };
-            const stageName = first.axisValue ?? "";
-            const otherVal = Number(first.value ?? 0);
-            const superVal = Number(second.value ?? 0);
-
-            return `
-              <div style="font-weight: 600; font-size: 12px; color: #111; margin-bottom: 5px;">${stageName}</div>
-              <div style="display: flex; align-items: center; justify-content: space-between; gap: 16px; font-size: 11.5px; margin-bottom: 3px;">
-                <span style="color: #64748b;">Other portals:</span>
-                <span style="font-weight: 600; font-family: monospace; color: #334155;">${otherVal} hrs</span>
-              </div>
-              <div style="display: flex; align-items: center; justify-content: space-between; gap: 16px; font-size: 11.5px;">
-                <span style="color: #9e790d; font-weight: 600;">Superadmission:</span>
-                <span style="font-weight: 700; font-family: monospace; color: #9e790d;">${superVal} hrs</span>
-              </div>
-            `;
-          },
-        },
-        xAxis: {
-          type: "category",
-          boundaryGap: false,
-          data: stageNames,
-          axisLine: {
-            lineStyle: {
-              color: "#e5e7eb",
-            },
-          },
-          axisTick: { show: false },
-          axisLabel: {
-            color: "#9ca3af",
-            fontFamily: "'Inter', sans-serif",
-            fontSize: 11,
-            fontWeight: 500,
-            margin: 10,
-            formatter: (value: string) => {
-              if (value.length > 11) {
-                return value.slice(0, 9) + "…";
-              }
-              return value;
-            },
-          },
-        },
-        yAxis: {
-          type: "value",
-          min: 0,
-          max: 80,
-          splitLine: {
-            lineStyle: {
-              color: "#f4f4f5",
-              type: "dashed",
-            },
-          },
-          axisLabel: {
-            color: "#9ca3af",
-            fontFamily: "'Inter', sans-serif",
-            fontSize: 11,
-            formatter: "{value}h",
-          },
-        },
-        series: [
-          {
-            name: "Other portals",
-            type: "line",
-            smooth: 0.35,
-            data: otherData,
-            symbol: "circle",
-            symbolSize: 5,
-            itemStyle: {
-              color: "#94a3b8",
-              borderColor: "#ffffff",
-              borderWidth: 1.5,
-            },
-            lineStyle: {
-              width: 2,
-              color: "#94a3b8",
-            },
-            areaStyle: {
-              color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
-                { offset: 0, color: "rgba(148, 163, 184, 0.2)" },
-                { offset: 1, color: "rgba(148, 163, 184, 0.01)" },
-              ]),
-            },
-          },
-          {
-            name: "Superadmission",
-            type: "line",
-            smooth: 0.35,
-            data: superadmissionData,
-            symbol: "circle",
-            symbolSize: 6,
-            itemStyle: {
-              color: "#9e790d",
-              borderColor: "#ffffff",
-              borderWidth: 1.5,
-              shadowColor: "rgba(158, 121, 13, 0.3)",
-              shadowBlur: 4,
-            },
-            lineStyle: {
-              width: 2.6,
-              color: "#9e790d",
-            },
-            areaStyle: {
-              color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
-                { offset: 0, color: "rgba(158, 121, 13, 0.28)" },
-                { offset: 1, color: "rgba(158, 121, 13, 0.02)" },
-              ]),
-            },
-          },
-        ],
-      };
-    } else {
-      // 2. Stage-Specific Mutated View (Direct Side-by-Side Comparison of Time in That Stage)
-      const stage = STAGES[selectedStageIndex];
-      const maxVal = Math.max(stage.otherHrs, 10);
-      const xUpper = Math.ceil((maxVal * 1.25) / 10) * 10;
-
-      option = {
-        backgroundColor: "transparent",
-        animationDuration: 600,
-        animationEasing: "cubicOut",
-        grid: {
-          top: 28,
-          right: 56,
-          bottom: 30,
-          left: 110,
-          containLabel: false,
-        },
-        tooltip: {
-          trigger: "axis",
-          axisPointer: { type: "shadow" },
-          backgroundColor: "#ffffff",
-          borderColor: "#e5e7eb",
-          borderWidth: 1,
-          padding: [8, 12],
-          textStyle: {
-            fontFamily: "'Inter', sans-serif",
-            fontSize: 12,
-            color: "#111827",
-          },
-          extraCssText: "box-shadow: 0 4px 16px -2px rgba(0, 0, 0, 0.08); border-radius: 6px;",
-          formatter: (params: unknown) => {
-            if (!Array.isArray(params) || params.length === 0) return "";
-            const item = params[0] as { name?: string; value?: number };
-            return `
-              <div style="font-weight: 600; font-size: 12px; color: #111; margin-bottom: 3px;">${stage.name}</div>
-              <div style="font-size: 11.5px; color: #4b5563;">
-                ${item.name}: <strong style="font-family: monospace; color: #111;">${item.value} hrs</strong>
-              </div>
-            `;
-          },
-        },
-        xAxis: {
-          type: "value",
-          min: 0,
-          max: xUpper,
-          splitLine: {
-            lineStyle: {
-              color: "#f4f4f5",
-              type: "dashed",
-            },
-          },
-          axisLabel: {
-            color: "#9ca3af",
-            fontFamily: "'Inter', sans-serif",
-            fontSize: 11,
-            formatter: "{value}h",
-          },
-        },
-        yAxis: {
-          type: "category",
-          data: ["Superadmission", "Other portals"],
-          axisTick: { show: false },
-          axisLine: {
-            lineStyle: {
-              color: "#e5e7eb",
-            },
-          },
-          axisLabel: {
-            color: (_val?: string | number, idx?: number) => {
-              return idx === 0 ? "#9e790d" : "#64748b";
-            },
-            fontFamily: "'Inter', sans-serif",
-            fontSize: 12,
-            fontWeight: 500,
-            margin: 12,
-          },
-        },
-        series: [
-          {
-            name: stage.name,
-            type: "bar",
-            barWidth: 26,
-            data: [
-              {
-                value: stage.superadmissionHrs,
-                itemStyle: {
-                  color: new echarts.graphic.LinearGradient(1, 0, 0, 0, [
-                    { offset: 0, color: "#9e790d" },
-                    { offset: 1, color: "#c69b18" },
-                  ]),
-                  borderRadius: [0, 4, 4, 0],
-                },
-              },
-              {
-                value: stage.otherHrs,
-                itemStyle: {
-                  color: "#94a3b8",
-                  borderRadius: [0, 4, 4, 0],
-                },
-              },
-            ],
-            label: {
-              show: true,
-              position: "right",
-              formatter: "{c} hrs",
-              fontFamily: "monospace",
-              fontWeight: 600,
-              fontSize: 11.5,
-              color: "#334155",
-              distance: 8,
-            },
-          },
-        ],
-      };
-    }
-
-    chart.setOption(option, true);
-
-    const handleResize = () => {
-      chart.resize();
-    };
-
-    window.addEventListener("resize", handleResize);
-
-    return () => {
-      window.removeEventListener("resize", handleResize);
-    };
-  }, [selectedStageIndex]);
+  const activeStage = hoveredStageIdx !== null ? STAGES[hoveredStageIdx] : null;
 
   return (
-    <div className="w-full">
-      {/* Top Header Metrics Row */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3.5">
-        <div>
-          <p className="text-[12px] font-normal text-gray-500 mb-0.5">
-            {activeDetails.title}
-          </p>
-          <div className="flex items-baseline gap-2">
-            <span className="text-2xl font-bold text-gray-900 tracking-tight font-mono">
-              {activeDetails.superHrs}
-            </span>
-          </div>
-          <p className="text-[12px] text-gray-600 mt-1 max-w-xl font-normal leading-relaxed">
-            {activeDetails.desc}
-          </p>
+    <div className="w-full select-none flex flex-col gap-5">
+      {/* Top KPI Summary Row */}
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+        <div className="flex items-baseline gap-2.5">
+          <span className="text-3xl font-medium tracking-tight text-gray-900">
+            {AVG_SUPER.toFixed(1)} hrs
+          </span>
+          <span className="text-[12px] text-gray-500 font-normal">
+            avg per stage · vs {AVG_OTHER.toFixed(1)} hrs on other portals
+          </span>
         </div>
 
-        {/* Global Chart Legend with Logo Image and Wordmark */}
-        <div className="flex items-center gap-4 text-xs font-medium self-start sm:self-auto shrink-0 pt-0.5">
-          <div className="flex items-center gap-1.5">
-            <span className="w-2.5 h-2.5 rounded-full bg-slate-400 shrink-0" />
-            <span className="text-gray-600">
-              Other portals: <strong className="font-mono text-gray-700">{activeDetails.otherHrs}</strong>
-            </span>
-          </div>
-          <div className="flex items-center gap-1.5">
-            <Image
-              src="/images/superadmission_for gold.png"
-              alt="Superadmission"
-              width={14}
-              height={14}
-              className="w-3.5 h-3.5 rounded-full object-contain inline-block shrink-0"
-            />
-            <SuperadmissionWordmark className="h-3.5 w-auto text-[#9e790d] inline-block" />
-            <strong className="font-mono text-[#9e790d] ml-0.5">{activeDetails.superHrs}</strong>
-          </div>
+        <div className="flex items-center gap-1.5 text-[11.5px] font-normal text-gray-500">
+          <span className="w-2.5 h-1.5 rounded-full bg-slate-300" />
+          <span>Other portals</span>
         </div>
       </div>
 
-      {/* Interactive Legend Stage Selector Buttons */}
-      <div className="mb-3.5 pt-1">
-        <div className="flex flex-wrap items-center gap-1.5">
-          <button
-            type="button"
-            onClick={() => setSelectedStageIndex(null)}
-            className={`px-2.5 py-1 text-[11px] font-mono rounded-[3px] transition-all cursor-pointer border ${
-              selectedStageIndex === null
-                ? "bg-gray-950 text-white border-gray-950 font-medium shadow-2xs"
-                : "bg-white text-gray-600 border-gray-200 hover:text-gray-950 hover:border-gray-300"
-            }`}
-          >
-            All Stages
-          </button>
-          {STAGES.map((stage, idx) => {
-            const isSelected = selectedStageIndex === idx;
+      {/* Linked Tremor-style Tracker */}
+      <div
+        className="rounded-[4px] border border-gray-200/80 bg-gray-50/40 px-4 py-3.5"
+        onMouseLeave={() => {
+          setHoveredStageIdx(null);
+          setHoveredBlockKey(null);
+        }}
+      >
+        <div className="flex items-center justify-between gap-3 mb-3">
+          <div className="flex items-center gap-2">
+            <RiCheckboxCircleFill className="w-4 h-4 text-[#9e790d] shrink-0" />
+            <SuperadmissionWordmark className="h-[15px] w-auto text-[#9e790d]" />
+          </div>
+          <span className="text-[12px] font-normal text-gray-500">
+            {activeStage
+              ? `${activeStage.name} · ${activeStage.superHrs.toFixed(1)} hrs (${formatMultiplier(activeStage.otherHrs, activeStage.superHrs)} faster)`
+              : "99.8% on-time SLA"}
+          </span>
+        </div>
+
+        <div
+          className="grid gap-[3px] h-7"
+          style={{ gridTemplateColumns: "repeat(32, minmax(0, 1fr))" }}
+        >
+          {TRACKER_BLOCKS.map((block) => {
+            const isStageActive = hoveredStageIdx === block.stageIdx;
+            const isDimmed = hoveredStageIdx !== null && !isStageActive;
+            const isExactBlock = hoveredBlockKey === block.key;
+
             return (
-              <button
-                key={stage.id}
-                type="button"
-                onClick={() => setSelectedStageIndex(idx)}
-                className={`px-2.5 py-1 text-[11px] font-mono rounded-[3px] transition-all cursor-pointer border ${
-                  isSelected
-                    ? "bg-[#9e790d] text-white border-[#9e790d] font-semibold shadow-2xs"
-                    : "bg-white text-gray-600 border-gray-200 hover:text-gray-950 hover:border-gray-300 hover:bg-gray-50/70"
+              <div
+                key={block.key}
+                onMouseEnter={() => {
+                  setHoveredStageIdx(block.stageIdx);
+                  setHoveredBlockKey(block.key);
+                }}
+                className={`h-full rounded-[2px] transition-all duration-150 ${
+                  block.isBuffer
+                    ? isStageActive
+                      ? "bg-amber-400"
+                      : "bg-gray-200"
+                    : isStageActive
+                    ? "bg-[#9e790d]"
+                    : "bg-[#9e790d]/75"
+                } ${isDimmed ? "opacity-30" : "opacity-100"} ${
+                  isExactBlock ? "scale-y-110" : ""
                 }`}
-              >
-                {stage.name}
-              </button>
+              />
             );
           })}
         </div>
       </div>
 
-      {/* Apache ECharts Container */}
-      <div className="w-full h-[250px] relative bg-white">
-        <div ref={chartRef} className="w-full h-full" />
+      {/* Single Segmented BarList */}
+      <div
+        className="flex flex-col divide-y divide-gray-100"
+        onMouseLeave={() => setHoveredStageIdx(null)}
+      >
+        {STAGES.map((stage, idx) => {
+          const Icon = stage.icon;
+          const totalPct = Math.min(100, (stage.otherHrs / MAX_HRS) * 100);
+          const superSharePct = Math.max(4, (stage.superHrs / stage.otherHrs) * 100);
+          const isHovered = hoveredStageIdx === idx;
+          const isDimmed = hoveredStageIdx !== null && !isHovered;
+
+          return (
+            <div
+              key={stage.id}
+              onMouseEnter={() => setHoveredStageIdx(idx)}
+              className={`grid grid-cols-[155px_1fr_132px] sm:grid-cols-[178px_1fr_148px] items-center gap-3 py-2.5 px-2 -mx-2 rounded-[4px] transition-all duration-150 ${
+                isHovered ? "bg-gray-50/80" : ""
+              } ${isDimmed ? "opacity-45" : "opacity-100"}`}
+            >
+              {/* Left: Remix Icon + Stage Name */}
+              <div className="flex items-center gap-2.5 min-w-0">
+                <Icon
+                  className={`w-4 h-4 shrink-0 transition-colors ${
+                    isHovered ? "text-[#9e790d]" : "text-gray-400"
+                  }`}
+                />
+                <span className="text-[13px] font-normal text-gray-800 truncate">
+                  {stage.name}
+                </span>
+              </div>
+
+              {/* Middle: Single Unified Proportional Bar (Gold = Superadmission, Slate = Legacy Overhead) */}
+              <div className="w-full flex items-center">
+                <div
+                  className={`h-[8px] rounded-[1.5px] flex overflow-hidden transition-all duration-200 ${
+                    isHovered ? "bg-slate-300/90" : "bg-slate-200/80"
+                  }`}
+                  style={{ width: `${totalPct}%` }}
+                >
+                  <div
+                    className={`h-full rounded-l-[1.5px] shrink-0 transition-colors duration-200 ${
+                      isHovered ? "bg-[#9e790d]" : "bg-[#9e790d]/85"
+                    }`}
+                    style={{ width: `${superSharePct}%`, minWidth: "5px" }}
+                  />
+                </div>
+              </div>
+
+              {/* Right: Uniform Typography + White Primary-Bold Multiplier Box */}
+              <div className="flex items-center justify-end gap-2 shrink-0">
+                <div className="text-right leading-tight">
+                  <span className="text-[12.5px] font-medium text-[#9e790d]">
+                    {stage.superHrs.toFixed(1)} hrs
+                  </span>
+                  <span className="text-[11.5px] font-normal text-gray-400 ml-1">
+                    vs {stage.otherHrs.toFixed(0)}h
+                  </span>
+                </div>
+                <span
+                  className={`text-[10.5px] font-semibold px-1.5 py-0.5 rounded-[3px] min-w-[36px] text-center shadow-2xs ${getSeverityGradient(
+                    stage.otherHrs,
+                    stage.superHrs
+                  )}`}
+                >
+                  {formatMultiplier(stage.otherHrs, stage.superHrs)}
+                </span>
+              </div>
+            </div>
+          );
+        })}
       </div>
     </div>
   );

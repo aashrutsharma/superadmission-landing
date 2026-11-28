@@ -7,6 +7,20 @@ import { useState, useEffect, useMemo } from "react";
 import LineSidebar from "./LineSidebar";
 import { useViewMode } from "@/lib/view-mode";
 import { PiTextAa, PiPlus, PiMinus, PiTranslate, PiMarkdownLogo } from "react-icons/pi";
+import { Gamepad2, BookOpen, Loader2, MailCheck, X } from "lucide-react";
+import { AnimatePresence, motion } from "framer-motion";
+
+declare global {
+  interface Window {
+    Cal?: {
+      (...args: unknown[]): void;
+      loaded?: boolean;
+      ns?: Record<string, (...args: unknown[]) => void>;
+      q?: unknown[][];
+      config?: Record<string, unknown>;
+    };
+  }
+}
 
 export interface TOCItem {
   id: string;
@@ -14,14 +28,14 @@ export interface TOCItem {
 }
 
 const navLinks = [
-  { label: "Home", href: "/" },
-  { label: "Product", href: "/product" },
-  { label: "Blog", href: "/blog" },
-  { label: "Changelog", href: "/changelog" },
-  { label: "Pricing", href: "/pricing" },
-  { label: "Research", href: "/research" },
-  { label: "Docs ↗", href: "https://docs.superadmission.com", external: true },
-  { label: "Console ↗", href: "https://superadmission.com", external: true },
+  { label: "Home", labelHi: "होम", href: "/" },
+  { label: "Product", labelHi: "प्रोडक्ट", href: "/product" },
+  { label: "Early Access Playground", labelHi: "Early Access Playground", href: "#playground", isPlayground: true },
+  { label: "State of Admissions", labelHi: "State of Admissions", href: "/state-of-admissions" },
+  { label: "Docs", labelHi: "Docs", href: "https://docs.superadmission.com", external: true, isDocs: true },
+  { label: "Blog", labelHi: "ब्लॉग", href: "/blog" },
+  { label: "Newstand", labelHi: "Newstand", href: "/changelog" },
+  { label: "Talk to Founders", labelHi: "Founders से बात करें", href: "#talk-to-founders", isTalkToFounders: true },
 ];
 
 const tocByRoute: Record<string, TOCItem[]> = {
@@ -40,7 +54,7 @@ const tocByRoute: Record<string, TOCItem[]> = {
     { id: "spot-round", label: "Digital Spot Round" },
     { id: "repository", label: "College Repository" },
   ],
-  "/research": [
+  "/state-of-admissions": [
     { id: "benchmarks", label: "Ecosystem" },
     { id: "guidance-gaps", label: "Guidance gaps" },
     { id: "students", label: "Students" },
@@ -50,6 +64,38 @@ const tocByRoute: Record<string, TOCItem[]> = {
     { id: "institutions", label: "Institutions" },
     { id: "accessibility", label: "Accessibility" },
     { id: "sources", label: "Sources" },
+  ],
+  "/blog": [],
+  "/changelog": [],
+  "/pricing": [],
+};
+
+const tocByRouteHi: Record<string, TOCItem[]> = {
+  "/": [
+    { id: "mission", label: "मिशन" },
+    { id: "what-we-do", label: "हम क्या करते हैं" },
+    { id: "what-are-we-building", label: "हम क्या बना रहे हैं" },
+    { id: "in-production", label: "प्रोडक्शन में" },
+    { id: "questions", label: "सवाल-जवाब" },
+    { id: "writing", label: "लेख" },
+    { id: "careers", label: "संपर्क करें" },
+  ],
+  "/product": [
+    { id: "dashboard", label: "Dashboard" },
+    { id: "assistant", label: "Admissions Assistant" },
+    { id: "spot-round", label: "Digital Spot Round" },
+    { id: "repository", label: "College Repository" },
+  ],
+  "/state-of-admissions": [
+    { id: "benchmarks", label: "Ecosystem" },
+    { id: "guidance-gaps", label: "Guidance की कमी" },
+    { id: "students", label: "Students" },
+    { id: "growth", label: "Growth अनुमान" },
+    { id: "reservations", label: "Reservation" },
+    { id: "seat-wastage", label: "खाली सीटें" },
+    { id: "institutions", label: "संस्थान" },
+    { id: "accessibility", label: "Accessibility" },
+    { id: "sources", label: "स्रोत" },
   ],
   "/blog": [],
   "/changelog": [],
@@ -70,15 +116,102 @@ interface SidebarProps {
 
 export default function Sidebar({ tocItems: customTocItems }: SidebarProps = {}) {
   const pathname = usePathname();
-  const { mode, setMode } = useViewMode();
+  const { mode, setMode, lang, setLang } = useViewMode();
   const [activeSectionIndex, setActiveSectionIndex] = useState(0);
   const [dynamicToc, setDynamicToc] = useState<TOCItem[] | null>(null);
 
   // Zoom control state
   const [zoom, setZoom] = useState(100);
 
-  // Language state
-  const [lang, setLang] = useState<"en" | "hi">("en");
+  // Talk to Founders modal state
+  const [foundersModalOpen, setFoundersModalOpen] = useState(false);
+
+  // Founders Note card & modal state
+  const [noteCardVisible, setNoteCardVisible] = useState(true);
+  const [noteModalOpen, setNoteModalOpen] = useState(false);
+
+  useEffect(() => {
+    if (!foundersModalOpen) return;
+    const w = window;
+    (function (C: Window, A: string, L: string) {
+      const p = function (a: { q: unknown[][] }, ar: unknown) {
+        a.q.push(ar as unknown[]);
+      };
+      const d = C.document;
+      C.Cal =
+        C.Cal ||
+        function (...args: unknown[]) {
+          const cal = C.Cal!;
+          if (!cal.loaded) {
+            cal.ns = {};
+            cal.q = cal.q || [];
+            d.head.appendChild(d.createElement("script")).src = A;
+            cal.loaded = true;
+          }
+          if (args[0] === L) {
+            const api = function (...innerArgs: unknown[]) {
+              p(api as unknown as { q: unknown[][] }, innerArgs);
+            } as unknown as ((...args: unknown[]) => void) & { q: unknown[][] };
+            const namespace = args[1];
+            api.q = api.q || [];
+            if (typeof namespace === "string") {
+              cal.ns = cal.ns || {};
+              cal.ns[namespace] = cal.ns[namespace] || api;
+              p(cal.ns[namespace] as unknown as { q: unknown[][] }, args);
+              p(cal as unknown as { q: unknown[][] }, ["initNamespace", namespace]);
+            } else {
+              p(cal as unknown as { q: unknown[][] }, args);
+            }
+            return;
+          }
+          p(cal as unknown as { q: unknown[][] }, args);
+        };
+    })(w, "https://app.cal.com/embed/embed.js", "init");
+
+    w.Cal?.("init", "15min", { origin: "https://app.cal.com" });
+    if (w.Cal) {
+      w.Cal.config = w.Cal.config || {};
+      w.Cal.config.forwardQueryParams = true;
+    }
+
+    w.Cal?.ns?.["15min"]?.("inline", {
+      elementOrSelector: "#my-cal-inline-15min",
+      config: { layout: "month_view", useSlotsViewOnSmallScreen: "true" },
+      calLink: "fairhold-corporation-private-limited-mikluo/15min",
+    });
+
+    w.Cal?.ns?.["15min"]?.("ui", {
+      hideEventTypeDetails: false,
+      layout: "month_view",
+    });
+  }, [foundersModalOpen]);
+
+  // Early Access Playground dropdown state (auto rolls up after 5.5s of inactivity)
+  const [playgroundOpen, setPlaygroundOpen] = useState(false);
+  const [playgroundEmail, setPlaygroundEmail] = useState("");
+  const [playgroundStatus, setPlaygroundStatus] = useState<"idle" | "sending" | "sent">("idle");
+
+  useEffect(() => {
+    if (!playgroundOpen || playgroundStatus !== "idle") return;
+    const inactivityTimer = setTimeout(() => {
+      setPlaygroundOpen(false);
+    }, 5500);
+    return () => clearTimeout(inactivityTimer);
+  }, [playgroundOpen, playgroundEmail, playgroundStatus]);
+
+  const handlePlaygroundSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!playgroundEmail.trim() || playgroundStatus !== "idle") return;
+    setPlaygroundStatus("sending");
+    setTimeout(() => {
+      setPlaygroundStatus("sent");
+      setPlaygroundEmail("");
+      setTimeout(() => {
+        setPlaygroundStatus("idle");
+        setPlaygroundOpen(false);
+      }, 1800);
+    }, 900);
+  };
 
   // Agent slider icon state
   const [agentIconIndex, setAgentIconIndex] = useState(0);
@@ -92,8 +225,12 @@ export default function Sidebar({ tocItems: customTocItems }: SidebarProps = {})
 
   useEffect(() => {
     if (typeof document !== "undefined") {
-      // Apply zoom to documentElement smoothly
-      document.documentElement.style.zoom = `${zoom}%`;
+      // Zoom only the main content area so the sidebar & A+/A- toolbar stay rock-solid in place
+      const mainEl = document.querySelector("main") as HTMLElement | null;
+      if (mainEl) {
+        mainEl.style.zoom = `${zoom}%`;
+      }
+      document.documentElement.style.zoom = "";
     }
   }, [zoom]);
 
@@ -122,8 +259,12 @@ export default function Sidebar({ tocItems: customTocItems }: SidebarProps = {})
   }, [pathname]);
 
   const tocItems = useMemo(
-    () => customTocItems ?? dynamicToc ?? tocByRoute[pathname] ?? [],
-    [customTocItems, dynamicToc, pathname]
+    () =>
+      customTocItems ??
+      dynamicToc ??
+      (lang === "hi" ? tocByRouteHi[pathname] : tocByRoute[pathname]) ??
+      [],
+    [customTocItems, dynamicToc, pathname, lang]
   );
 
   useEffect(() => {
@@ -159,16 +300,17 @@ export default function Sidebar({ tocItems: customTocItems }: SidebarProps = {})
   };
 
   return (
-    <aside className="w-[265px] min-w-[265px] h-screen sticky top-0 self-start bg-white overflow-y-auto flex flex-col justify-between px-8 pt-9 pb-8 select-none shrink-0 z-30">
-      <div>
-        {/* Brand: Wordmark cleanly left-aligned with subtle breathing space */}
-        <Link href="/" className="inline-flex items-center justify-start self-start mb-6 mt-1 no-underline -ml-1">
+    <aside className="w-[265px] min-w-[265px] h-screen sticky top-0 self-start bg-white overflow-hidden flex flex-col px-8 pt-9 pb-6 select-none shrink-0 z-30">
+      <div className="flex-1 min-h-0 overflow-y-auto pr-1 -mr-1">
+        {/* Brand: Crisp vector wordmark */}
+        <Link href="/" className="inline-flex items-center justify-start self-start mb-6 mt-1 no-underline max-w-full">
           <Image
             src="/images/Superadmission_New Wordmark_Device.svg"
             alt="Superadmission"
-            width={160}
+            width={184}
             height={24}
-            className="h-[22px] w-auto object-contain object-left"
+            unoptimized
+            className="h-[23px] w-auto max-w-full object-contain object-left"
             style={{ objectPosition: "left center" }}
             priority
           />
@@ -229,29 +371,103 @@ export default function Sidebar({ tocItems: customTocItems }: SidebarProps = {})
         {/* Main Nav links */}
         <nav className="flex flex-col gap-0.5 mb-6">
           {navLinks.map((link) => {
-            const isActive = !link.external && (pathname === link.href || (link.href !== "/" && pathname.startsWith(link.href)));
+            const isActive = !link.external && !link.isPlayground && (pathname === link.href || (link.href !== "/" && pathname.startsWith(link.href)));
+
+            if (link.isPlayground) {
+              return (
+                <div key={link.label} className="flex flex-col">
+                  <button
+                    type="button"
+                    onClick={() => setPlaygroundOpen((prev) => !prev)}
+                    className="flex items-center gap-1.5 text-[13px] py-1 transition-colors leading-normal cursor-pointer text-left bg-transparent border-none"
+                  >
+                    <span
+                      className="font-medium"
+                      style={{ animation: "playgroundPulseText 5.5s ease-in-out infinite" }}
+                    >
+                      {lang === "hi" ? link.labelHi : link.label}
+                    </span>
+                    <Gamepad2
+                      className="w-3.5 h-3.5 text-gray-500 shrink-0"
+                      style={{ animation: "iconGentlePulse 3.8s ease-in-out infinite" }}
+                    />
+                  </button>
+
+                  <AnimatePresence initial={false}>
+                    {playgroundOpen && (
+                      <motion.form
+                        onSubmit={handlePlaygroundSubmit}
+                        initial={{ opacity: 0, y: -4, height: 0 }}
+                        animate={{ opacity: 1, y: 0, height: "auto" }}
+                        exit={{ opacity: 0, y: -4, height: 0 }}
+                        transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+                        className="overflow-hidden mt-1.5 mb-2 flex items-center gap-1.5"
+                      >
+                        <input
+                          type="email"
+                          required
+                          value={playgroundEmail}
+                          onChange={(e) => setPlaygroundEmail(e.target.value)}
+                          placeholder={playgroundStatus === "sent" ? "Request sent" : "Email ID"}
+                          disabled={playgroundStatus !== "idle"}
+                          className="h-7 flex-1 min-w-0 rounded-[4px] border border-gray-200 bg-white px-2 text-[11.5px] text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-gray-400 transition-colors"
+                        />
+                        <button
+                          type="submit"
+                          disabled={playgroundStatus !== "idle"}
+                          className="h-7 px-2.5 rounded-[4px] bg-gray-900 text-white text-[11px] font-medium hover:bg-gray-800 transition-colors cursor-pointer shrink-0 disabled:opacity-70 inline-flex items-center justify-center min-w-[48px]"
+                        >
+                          {playgroundStatus === "sending" ? (
+                            <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                          ) : playgroundStatus === "sent" ? (
+                            <MailCheck className="w-3.5 h-3.5" />
+                          ) : (
+                            "Send"
+                          )}
+                        </button>
+                      </motion.form>
+                    )}
+                  </AnimatePresence>
+                </div>
+              );
+            }
+
+            if (link.isTalkToFounders) {
+              return (
+                <button
+                  key={link.label}
+                  type="button"
+                  onClick={() => setFoundersModalOpen(true)}
+                  className="flex items-center gap-1.5 text-gray-500 hover:text-gray-900 text-[13px] py-1 font-normal transition-colors leading-normal cursor-pointer text-left bg-transparent border-none"
+                >
+                  <span>{lang === "hi" ? link.labelHi : link.label}</span>
+                </button>
+              );
+            }
+
             return link.external ? (
               <a
                 key={link.href}
                 href={link.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center text-gray-500 hover:text-gray-900 text-[13px] py-1 font-normal transition-colors leading-normal"
+                className="flex items-center gap-1.5 text-gray-500 hover:text-gray-900 text-[13px] py-1 font-normal transition-colors leading-normal"
               >
-                {link.label}
+                <span>{lang === "hi" ? link.labelHi : link.label}</span>
+                {link.isDocs && <BookOpen className="w-3.5 h-3.5 text-current shrink-0" />}
               </a>
             ) : (
               <Link
                 key={link.href}
                 href={link.href}
-                className={`flex items-center text-[13px] py-1 transition-colors relative leading-normal ${
+                className={`flex items-center gap-1.5 text-[13px] py-1 transition-colors relative leading-normal ${
                   isActive ? "text-[#111] font-medium" : "text-gray-500 hover:text-gray-900 font-normal"
                 }`}
               >
                 {isActive && (
                   <span className="w-1.5 h-1.5 bg-[#9e790d] rounded-[1px] absolute -left-3.5 top-1/2 -translate-y-1/2" />
                 )}
-                {link.label}
+                <span>{lang === "hi" ? link.labelHi : link.label}</span>
               </Link>
             );
           })}
@@ -259,9 +475,9 @@ export default function Sidebar({ tocItems: customTocItems }: SidebarProps = {})
 
         {/* ON THIS PAGE Section with LineSidebar (active in For Everyone mode) */}
         {tocItems.length > 0 && mode === "everyone" && (
-          <div className="mt-1 pt-4 border-t border-dashed border-gray-200/80">
+          <div className="mt-1 pt-4 pb-4 border-t border-b border-dashed border-gray-200/80">
             <p className="text-[11.5px] font-normal text-gray-400 mb-2">
-              On this page
+              {lang === "hi" ? "इस पेज पर" : "On this page"}
             </p>
             <div className="pl-0.5">
               <LineSidebar
@@ -283,8 +499,48 @@ export default function Sidebar({ tocItems: customTocItems }: SidebarProps = {})
         )}
       </div>
 
-      {/* TOOLS TOOLBAR: Separator below On this page, Zoom (TextAa with plus & minus) + Separator + Translate & Hindi */}
-      <div className="mt-6 pt-4 border-t border-dashed border-gray-200/80">
+      {/* Founders Note Preview Card (above Tools Toolbar) */}
+      {noteCardVisible && (
+        <div className="shrink-0 mt-3 rounded-[4px] border border-gray-200/90 bg-white p-2.5 shadow-2xs">
+          <div className="flex items-start justify-between gap-2">
+            <button
+              type="button"
+              onClick={() => setNoteModalOpen(true)}
+              className="text-left cursor-pointer group flex-1 min-w-0 bg-transparent border-none p-0"
+            >
+              <p className="text-[11.5px] font-semibold text-gray-950 group-hover:text-[#9e790d] transition-colors leading-snug">
+                {lang === "hi" ? "Founders की ओर से एक नोट" : "A Note from the Founders"}
+              </p>
+              <p className="text-[10.5px] text-gray-500 leading-relaxed mt-1 font-normal">
+                {lang === "hi"
+                  ? "धनतेरस पर, हम साझा कर रहे हैं कि हमने यह शुरुआत क्यों की और आगे क्या बदलना चाहते हैं।"
+                  : "On Dhanteras, we're sharing why we started, what we're changing, and what lies ahead."}
+              </p>
+              <div className="mt-2 rounded-[3px] overflow-hidden border border-gray-100 bg-gray-50">
+                <Image
+                  src="/images/founders-note.jpg"
+                  alt="A Note from the Founders"
+                  width={220}
+                  height={90}
+                  unoptimized
+                  className="w-full h-[68px] object-cover object-top group-hover:scale-[1.02] transition-transform duration-200"
+                />
+              </div>
+            </button>
+            <button
+              type="button"
+              onClick={() => setNoteCardVisible(false)}
+              aria-label="Dismiss note"
+              className="p-0.5 text-gray-400 hover:text-gray-700 transition-colors cursor-pointer shrink-0 rounded-[2px]"
+            >
+              <X className="w-3 h-3" />
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* TOOLS TOOLBAR: Pinned at bottom of sidebar */}
+      <div className="shrink-0 mt-3 pt-3.5 bg-white border-t border-dashed border-gray-200/80">
         <div className="flex items-center justify-between text-gray-500">
           {/* Zoom controls: Text-Aa U+E6EE + plus U+E3D4 & minus */}
           <div className="flex items-center gap-1.5">
@@ -354,6 +610,87 @@ export default function Sidebar({ tocItems: customTocItems }: SidebarProps = {})
           </div>
         </div>
       </div>
+
+      {/* Talk to Founders Modal */}
+      <AnimatePresence>
+        {foundersModalOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-[2px] p-4"
+            onClick={() => setFoundersModalOpen(false)}
+          >
+            <motion.div
+              initial={{ opacity: 0, scale: 0.97, y: 8 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.97, y: 8 }}
+              transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+              onClick={(e) => e.stopPropagation()}
+              className="relative w-full max-w-3xl bg-white rounded-[6px] border border-gray-200/90 shadow-2xl overflow-hidden flex flex-col max-h-[88vh]"
+            >
+              <button
+                type="button"
+                onClick={() => setFoundersModalOpen(false)}
+                aria-label="Close modal"
+                className="absolute top-3 right-3 z-10 p-1.5 rounded-[4px] bg-white/90 text-gray-400 hover:text-gray-900 hover:bg-gray-100 border border-gray-200/80 transition-colors cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+              <div className="flex-1 overflow-y-auto p-2 sm:p-4 min-h-[520px]">
+                <div style={{ width: "100%", height: "100%", overflow: "scroll" }} id="my-cal-inline-15min" />
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+      {/* Founders Note Centered Modal */}
+      <AnimatePresence>
+        {noteModalOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 backdrop-blur-[2px] p-4"
+            onClick={() => setNoteModalOpen(false)}
+          >
+            <motion.div
+              initial={{ opacity: 0, scale: 0.97, y: 8 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.97, y: 8 }}
+              transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+              onClick={(e) => e.stopPropagation()}
+              className="w-full max-w-xl bg-white rounded-[4px] border border-gray-200/90 shadow-2xl overflow-hidden flex flex-col max-h-[90vh]"
+            >
+              <div className="px-4 py-3 border-b border-gray-100 flex items-center justify-between">
+                <span className="text-[13px] font-medium text-gray-950">
+                  A Note from the Founders
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setNoteModalOpen(false)}
+                  aria-label="Close founders note"
+                  className="p-1 rounded-[4px] text-gray-400 hover:text-gray-900 hover:bg-gray-100 transition-colors cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+              <div className="flex-1 overflow-y-auto bg-white p-2 sm:p-3 flex justify-center">
+                <Image
+                  src="/images/founders-note.jpg"
+                  alt="A Note from the Founders"
+                  width={900}
+                  height={1400}
+                  unoptimized
+                  className="w-full h-auto max-w-[540px] rounded-[2px] object-contain"
+                />
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </aside>
   );
 }

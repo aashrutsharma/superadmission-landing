@@ -2,9 +2,12 @@
 
 export interface FAQItem {
   question: string;
+  questionHi: string;
   answer: string;
+  answerHi: string;
   link?: {
     text: string;
+    textHi: string;
     href: string;
   };
 }
@@ -32,32 +35,48 @@ export interface FeatureItem {
 export const FAQ_ITEMS: FAQItem[] = [
   {
     question: "What is Superadmission?",
+    questionHi: "Superadmission क्या है?",
     answer:
       "Superadmission is a nationwide project to build an admission infrastructure by bringing 40+ counselling authorities along with 58,000+ degree granting institutions/colleges and universities on a single centralised platform. The aim is to make admission process simple, clear and efficient for students and authorities.",
+    answerHi:
+      "Superadmission एक राष्ट्रव्यापी पहल है जिसका उद्देश्य 40+ counselling authorities और 58,000+ degree-granting institutions, colleges व universities को एक centralised platform पर लाकर एक साझा admission infrastructure बनाना है। इसका लक्ष्य students और authorities दोनों के लिए admission प्रक्रिया को सरल, स्पष्ट और प्रभावी बनाना है।",
   },
   {
     question: "What is admission infrastructure?",
+    questionHi: "Admission infrastructure क्या है?",
     answer:
       "Admission infrastructure is the shared digital base that connects everyone involved in admissions. It will include one student identity, verified documents, a trusted record of institutions and seats, and dashboard to track progress across counselling processes. India has other digital public infrastructure for identity, documents and academic records, such as Aadhaar, DigiLocker and APAAR. It does not have a shared infrastructure for admissions yet.",
+    answerHi:
+      "Admission infrastructure वह साझा digital आधार है जो admissions से जुड़े सभी लोगों को एक साथ जोड़ता है। इसमें एक student identity, verified documents, संस्थानों और सीटों का विश्वसनीय रिकॉर्ड, और counselling प्रक्रियाओं की प्रगति ट्रैक करने के लिए एक dashboard शामिल होगा। भारत में पहचान, दस्तावेजों और शैक्षणिक रिकॉर्ड के लिए Aadhaar, DigiLocker और APAAR जैसे digital public infrastructure पहले से हैं, लेकिन admissions के लिए अभी कोई साझा infrastructure नहीं है।",
   },
   {
     question: "Is Superadmission affiliated with the government?",
+    questionHi: "क्या Superadmission सरकार से जुड़ा हुआ है?",
     answer:
       "Superadmission is an independent initiative and is not affiliated with any government body right now. However, because admissions in India are run by government authorities, we aim to build this in collaboration with them. If you work at a counselling body, government department, or institution, reach out at office@superadmission.com—we would be glad for your input and any contribution.",
+    answerHi:
+      "Superadmission एक स्वतंत्र पहल है और अभी किसी सरकारी संस्था से संबद्ध नहीं है। हालांकि, भारत में admissions सरकारी authorities द्वारा संचालित किए जाते हैं, इसलिए हमारा लक्ष्य उनके सहयोग से इसे बनाना है। यदि आप किसी counselling body, सरकारी विभाग या संस्थान में कार्यरत हैं, तो office@superadmission.com पर संपर्क करें—हमें आपके सुझाव और योगदान से खुशी होगी।",
   },
   {
     question: "What is counselling?",
+    questionHi: "Counselling क्या होती है?",
     answer:
       "In Indian higher education, counselling is the formal seat-allocation process that matches your entrance exam rank or score to a college seat. After exam results are declared, you register on a counselling portal, upload your documents, and submit your preferred list of colleges and courses. An allocation system then evaluates every applicant's rank, category rules, and available seats to assign each eligible candidate a seat. India does not have a single national counselling body instead there are up to 40+ major counselling authorities across the country.",
+    answerHi:
+      "भारतीय उच्च शिक्षा में, counselling वह औपचारिक seat-allocation प्रक्रिया है जो आपकी entrance exam rank या score के आधार पर college seat आवंटित करती है। परीक्षा परिणाम घोषित होने के बाद, आप counselling portal पर register करते हैं, अपने documents अपलोड करते हैं और colleges व courses की अपनी प्राथमिकता सूची जमा करते हैं। इसके बाद एक allocation system हर आवेदक की rank, category नियमों और उपलब्ध सीटों के आधार पर पात्र उम्मीदवार को सीट आवंटित करता है। भारत में कोई एक राष्ट्रीय counselling body नहीं है, बल्कि देश भर में 40+ प्रमुख counselling authorities हैं।",
     link: {
       text: "Read our guide: What is Counselling?",
+      textHi: "हमारी गाइड पढ़ें: Counselling क्या है?",
       href: "/blog/what-is-counselling",
     },
   },
   {
     question: "Where is the Superadmission College Repository?",
+    questionHi: "Superadmission College Repository कहाँ है?",
     answer:
       "The Superadmission College Repository is currently under development and not live yet. It is being built as a record of India's all degree-granting higher education institutions covering universities, colleges, and standalone institutions with structured profiles on courses, fees, cutoffs, rankings, facilities and much more sourced directly from official and verified resources.",
+    answerHi:
+      "Superadmission College Repository अभी निर्माणाधीन है और लाइव नहीं हुआ है। इसे भारत के सभी degree-granting उच्च शिक्षण संस्थानों—universities, colleges और standalone institutions—के एक विश्वसनीय रिकॉर्ड के रूप में तैयार किया जा रहा है, जिसमें courses, fees, cutoffs, rankings और सुविधाओं से जुड़ी जानकारी सीधे आधिकारिक और सत्यापित स्रोतों से ली जाएगी।",
   },
 ];
 

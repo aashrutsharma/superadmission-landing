@@ -3,8 +3,11 @@
 import Link from "next/link";
 import FairholdAnimatedLogo from "@/components/FairholdAnimatedLogo";
 import { FaXTwitter, FaLinkedin, FaReddit, FaYoutube } from "react-icons/fa6";
+import { useViewMode } from "@/lib/view-mode";
 
 export default function Footer() {
+  const { lang } = useViewMode();
+  const hi = lang === "hi";
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
@@ -19,10 +22,12 @@ export default function Footer() {
             <FairholdAnimatedLogo className="h-[26px] sm:h-[28px] w-auto opacity-[0.92] hover:opacity-100 transition-opacity" />
           </Link>
           <p className="text-[11px] text-gray-500 leading-relaxed mb-3 font-normal">
-            The unified digital public infrastructure for Indian academic admissions.
+            {hi
+              ? "भारतीय academic admissions के लिए एकीकृत digital public infrastructure।"
+              : "The unified digital public infrastructure for Indian academic admissions."}
           </p>
           <span className="text-xs text-gray-400 font-normal">
-            New Delhi
+            {hi ? "नई दिल्ली" : "New Delhi"}
           </span>
         </div>
 
@@ -42,7 +47,7 @@ export default function Footer() {
             <Link href="/changelog" className="text-xs text-gray-600 hover:text-gray-900 transition-colors no-underline">
               Changelog
             </Link>
-            <Link href="/research" className="text-xs text-gray-600 hover:text-gray-900 transition-colors no-underline">
+            <Link href="/state-of-admissions" className="text-xs text-gray-600 hover:text-gray-900 transition-colors no-underline">
               vs Legacy NIC
             </Link>
             <a
@@ -77,8 +82,8 @@ export default function Footer() {
             <Link href="/cms" className="text-xs text-[#2563eb] hover:underline font-medium no-underline">
               CMS Portal ↗
             </Link>
-            <Link href="/research" className="text-xs text-gray-600 hover:text-gray-900 transition-colors no-underline">
-              Research
+            <Link href="/state-of-admissions" className="text-xs text-gray-600 hover:text-gray-900 transition-colors no-underline">
+              State of Admissions
             </Link>
             <a
               href="mailto:careers@superadmission.com"
@@ -163,13 +168,15 @@ export default function Footer() {
         <div className="flex items-center gap-3.5">
           <div className="flex items-center gap-1.5">
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-            <span className="text-gray-500 font-medium font-mono text-[11px]">All systems operational</span>
+            <span className="text-gray-500 font-medium font-mono text-[11px]">
+              {hi ? "सभी सिस्टम्स सुचारू हैं" : "All systems operational"}
+            </span>
           </div>
           <button
             onClick={scrollToTop}
             className="hover:text-gray-700 transition-colors flex items-center gap-0.5 cursor-pointer bg-transparent border-none text-gray-400 text-xs font-medium"
           >
-            Back to top ↑
+            {hi ? "ऊपर जाएं ↑" : "Back to top ↑"}
           </button>
         </div>
       </div>

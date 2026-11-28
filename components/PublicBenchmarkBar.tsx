@@ -19,7 +19,7 @@ export default function PublicBenchmarkBar() {
           <div key={i} className="flex-1 flex flex-col items-center h-full justify-end">
             {bar.isSuperadmission ? (
               <Link
-                href="/research"
+                href="/state-of-admissions"
                 title="Superadmission - See the research"
                 className="w-full max-w-[48px] rounded-t-sm transition-all relative flex flex-col items-center justify-start pt-2 bg-[#9e790d] hover:bg-[#85660b] cursor-pointer"
                 style={{ height: `${bar.heightPct}%` }}

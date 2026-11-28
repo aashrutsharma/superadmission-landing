@@ -1,162 +1,189 @@
 "use client";
 
-import {
-  LineChart,
-  Line,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  ResponsiveContainer,
-} from "recharts";
+import { useEffect, useRef } from "react";
+import Image from "next/image";
+import * as echarts from "echarts";
 
-const DATA = [
-  { year: "2010–11", ger: 19.4, historical: 19.4, projected: null, note: "AISHE 2010-11" },
-  { year: "2014–15", ger: 23.7, historical: 23.7, projected: null, note: "AISHE 2014-15" },
-  { year: "2022–23", ger: 29.5, historical: 29.5, projected: null, note: "AISHE 2022-23" },
-  { year: "2023–24", ger: 30.0, historical: 30.0, projected: 30.0, note: "AISHE 2023-24 (4.5 Cr)" },
-  { year: "2035", ger: 50.0, historical: null, projected: 50.0, note: "NEP 2020 Target (7.5–8.0 Cr)" },
+const YEARS = ["2010–11", "2014–15", "2022–23", "2023–24", "2035"];
+const RECORDED = [19.4, 23.7, 29.5, 30.0, null];
+const PROJECTED = [null, null, null, 30.0, 50.0];
+const NOTES = [
+  "AISHE 2010–11",
+  "AISHE 2014–15",
+  "AISHE 2022–23",
+  "AISHE 2023–24 · 4.5 Cr enrolled",
+  "NEP 2020 target · 7.5–8.0 Cr",
 ];
 
-function CustomTooltip({ active, payload }: any) {
-  if (active && payload && payload.length) {
-    const data = payload[0].payload;
-    const isTarget = data.year === "2035";
-    return (
-      <div className="bg-white border border-gray-200/90 rounded-[4px] p-2.5 shadow-md text-xs">
-        <div className="font-mono text-[10.5px] text-gray-500 mb-1">
-          {isTarget ? "Target Year: 2035" : `Year: ${data.year}`}
-        </div>
-        <div className="flex items-center gap-1.5 font-medium text-gray-900">
-          <span>Gross Enrolment Ratio:</span>
-          <span className="font-semibold text-[#9e790d]">{data.ger}%</span>
-          {isTarget && (
-            <span className="text-[9.5px] bg-amber-50 text-[#9e790d] border border-amber-200 px-1 py-0.5 rounded-[2px] font-semibold">
-              Target
-            </span>
-          )}
-        </div>
-        <div className="text-[10px] text-gray-400 mt-0.5">{data.note}</div>
-      </div>
-    );
-  }
-  return null;
-}
-
 export default function GerProjectionChart() {
+  const chartRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!chartRef.current) return;
+    const chart = echarts.init(chartRef.current);
+
+    const option: echarts.EChartsOption = {
+      backgroundColor: "transparent",
+      animationDuration: 650,
+      grid: { top: 28, right: 28, bottom: 28, left: 36, containLabel: false },
+      tooltip: {
+        trigger: "axis",
+        backgroundColor: "#ffffff",
+        borderColor: "#e5e7eb",
+        borderWidth: 1,
+        padding: [8, 12],
+        textStyle: {
+          fontFamily: "'Inter', ui-sans-serif, system-ui, sans-serif",
+          fontSize: 12,
+          color: "#111827",
+        },
+        extraCssText: "box-shadow: 0 4px 14px rgba(0,0,0,0.07); border-radius: 4px;",
+        formatter: (params: unknown) => {
+          if (!Array.isArray(params) || params.length === 0) return "";
+          const p = params[0] as { dataIndex?: number };
+          const idx = p.dataIndex ?? 0;
+          const val = RECORDED[idx] ?? PROJECTED[idx];
+          return `
+            <div style="font-family:'Inter',sans-serif;">
+              <div style="font-size:11px;color:#6b7280;margin-bottom:2px;">${YEARS[idx]}</div>
+              <div style="font-size:12.5px;font-weight:600;color:#111827;">GER: <span style="color:#9e790d;">${val}%</span></div>
+              <div style="font-size:10.5px;color:#9ca3af;margin-top:2px;">${NOTES[idx]}</div>
+            </div>
+          `;
+        },
+      },
+      xAxis: {
+        type: "category",
+        boundaryGap: false,
+        data: YEARS,
+        axisLine: { lineStyle: { color: "#e5e7eb" } },
+        axisTick: { show: false },
+        axisLabel: {
+          color: "#6b7280",
+          fontFamily: "'Inter', ui-sans-serif, system-ui, sans-serif",
+          fontSize: 11,
+          margin: 10,
+        },
+      },
+      yAxis: {
+        type: "value",
+        min: 15,
+        max: 55,
+        interval: 10,
+        splitLine: { lineStyle: { color: "#f3f4f6", type: "dashed" } },
+        axisLabel: {
+          color: "#9ca3af",
+          fontFamily: "'Inter', ui-sans-serif, system-ui, sans-serif",
+          fontSize: 11,
+          formatter: "{value}%",
+        },
+      },
+      series: [
+        {
+          name: "Recorded GER",
+          type: "line",
+          smooth: 0.25,
+          data: RECORDED,
+          symbol: "circle",
+          symbolSize: 6,
+          itemStyle: { color: "#9e790d", borderColor: "#ffffff", borderWidth: 1.5 },
+          lineStyle: { width: 2.2, color: "#9e790d" },
+          areaStyle: {
+            color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+              { offset: 0, color: "rgba(158, 121, 13, 0.14)" },
+              { offset: 1, color: "rgba(158, 121, 13, 0.01)" },
+            ]),
+          },
+          label: {
+            show: true,
+            position: "top",
+            distance: 6,
+            formatter: "{c}%",
+            color: "#374151",
+            fontFamily: "'Inter', ui-sans-serif, system-ui, sans-serif",
+            fontSize: 10.5,
+            fontWeight: 500,
+          },
+        },
+        {
+          name: "2035 Target",
+          type: "line",
+          smooth: 0.1,
+          data: PROJECTED,
+          symbol: "circle",
+          symbolSize: 6,
+          itemStyle: { color: "#9e790d", borderColor: "#ffffff", borderWidth: 1.5 },
+          lineStyle: { width: 2, color: "#9e790d", type: "dashed" },
+          label: {
+            show: true,
+            position: "top",
+            distance: 6,
+            formatter: (params: { dataIndex?: number; value?: unknown }) =>
+              params.dataIndex === 4 ? `${params.value}% target` : "",
+            color: "#9e790d",
+            fontFamily: "'Inter', ui-sans-serif, system-ui, sans-serif",
+            fontSize: 11,
+            fontWeight: 600,
+          },
+        },
+      ],
+    };
+
+    chart.setOption(option);
+    const onResize = () => chart.resize();
+    window.addEventListener("resize", onResize);
+    return () => {
+      window.removeEventListener("resize", onResize);
+      chart.dispose();
+    };
+  }, []);
+
   return (
     <div className="border border-gray-200/90 rounded-[4px] p-4 sm:p-5 bg-white shadow-2xs">
-      {/* Header & Legend */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5 pb-3 border-b border-gray-100">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4 pb-3 border-b border-gray-100">
         <div>
           <h4 className="text-[13.5px] font-medium text-gray-950 tracking-tight">
-            Gross Enrolment Ratio (GER) Growth & 2035 Projection
+            Gross Enrolment Ratio (GER) Growth &amp; 2035 Projection
           </h4>
           <p className="text-[11.5px] text-gray-500 font-normal mt-0.5">
-            Historical official AISHE records vs NEP 2020 target
+            Official AISHE series vs NEP 2020 target
           </p>
         </div>
 
-        {/* Legend */}
-        <div className="flex items-center gap-4 text-xs">
-          <div className="flex items-center gap-1.5">
-            <span className="w-4 h-0.5 bg-[#9e790d]" />
-            <span className="text-[11px] text-gray-600">Recorded GER</span>
-          </div>
-          <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-4 text-[11px] text-gray-600">
+          <span className="inline-flex items-center gap-1.5">
+            <span className="w-4 h-[2px] bg-[#9e790d]" />
+            <span>Recorded GER</span>
+          </span>
+          <span className="inline-flex items-center gap-1.5 text-[#9e790d] font-medium">
             <span className="w-4 border-t-2 border-dashed border-[#9e790d]" />
-            <span className="text-[11px] text-[#9e790d] font-medium">2035 Target (50%)</span>
-          </div>
+            <span>2035 target (50%)</span>
+          </span>
         </div>
       </div>
 
-      {/* Chart Canvas */}
-      <div className="w-full h-[240px]">
-        <ResponsiveContainer width="100%" height="100%">
-          <LineChart data={DATA} margin={{ top: 25, right: 35, left: -10, bottom: 5 }}>
-            <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" vertical={false} />
-            <XAxis
-              dataKey="year"
-              tick={{ fill: "#64748b", fontSize: 11, fontFamily: "var(--font-geist-mono), monospace" }}
-              axisLine={{ stroke: "#e2e8f0" }}
-              tickLine={false}
-            />
-            <YAxis
-              domain={[15, 55]}
-              ticks={[20, 30, 40, 50]}
-              unit="%"
-              tick={{ fill: "#64748b", fontSize: 11, fontFamily: "var(--font-geist-mono), monospace" }}
-              axisLine={false}
-              tickLine={false}
-            />
-            <Tooltip content={<CustomTooltip />} />
+      <div ref={chartRef} className="w-full h-[230px]" />
 
-            {/* Historical Recorded Line */}
-            <Line
-              type="monotone"
-              dataKey="historical"
-              stroke="#9e790d"
-              strokeWidth={2}
-              dot={{ r: 4, fill: "#9e790d", strokeWidth: 0 }}
-              activeDot={{ r: 6, fill: "#9e790d" }}
-              isAnimationActive={false}
-            />
-
-            {/* Projected Line (Dotted from 2023-24 to 2035 Target) */}
-            <Line
-              type="monotone"
-              dataKey="projected"
-              stroke="#9e790d"
-              strokeWidth={2}
-              strokeDasharray="4 4"
-              dot={(props: any) => {
-                const { cx, cy, payload } = props;
-                if (payload.year === "2035") {
-                  return (
-                    <g key="target-pill">
-                      <circle cx={cx} cy={cy} r={5} fill="#9e790d" stroke="#ffffff" strokeWidth={2} />
-                      <rect
-                        x={cx - 36}
-                        y={cy - 26}
-                        width={72}
-                        height={18}
-                        rx={3}
-                        fill="#9e790d"
-                        className="shadow-sm"
-                      />
-                      <text
-                        x={cx}
-                        y={cy - 13}
-                        fill="#ffffff"
-                        fontSize={9.5}
-                        fontWeight="600"
-                        textAnchor="middle"
-                      >
-                        50% Target
-                      </text>
-                    </g>
-                  );
-                }
-                return <circle key={cx} cx={cx} cy={cy} r={3.5} fill="#9e790d" />;
-              }}
-              isAnimationActive={false}
-            />
-          </LineChart>
-        </ResponsiveContainer>
-      </div>
-
-      {/* Footnote in very small font */}
-      <p className="text-[10px] text-gray-400 mt-2 font-normal leading-normal">
-        A CII and Grant Thornton report quoted in <em>The Tribune</em> puts the 2035 need at about 8.61 crore.{" "}
-        <a
-          href="https://www.grantthornton.in/insights/thought-leadership/empowering-future-ready-higher-education-institutions/"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="text-[#9e790d] hover:underline inline-flex items-center gap-0.5 no-underline ml-0.5 font-medium"
-        >
-          <span>Report</span>
-          <span className="text-[11px]">↗</span>
-        </a>
+      <p className="text-[11.5px] text-gray-500 mt-3 font-normal leading-relaxed flex flex-wrap items-center gap-x-1.5">
+        <span>A</span>
+        <Image
+          src="/images/ciinewlogo.png"
+          alt="CII"
+          width={36}
+          height={18}
+          unoptimized
+          className="inline-block h-[18px] w-auto object-contain"
+        />
+        <span>and</span>
+        <Image
+          src="/images/Grant_Thornton_logo.png"
+          alt="Grant Thornton"
+          width={72}
+          height={18}
+          unoptimized
+          className="inline-block h-[18px] w-auto object-contain"
+        />
+        <span>report quoted in <em>The Tribune</em> puts the 2035 need at about 8.61 crore.</span>
       </p>
     </div>
   );

@@ -1,16 +1,21 @@
 "use client";
 
 import Image from "next/image";
+import { useViewMode } from "@/lib/view-mode";
 
 export default function EnterpriseSecurity() {
+  const { lang } = useViewMode();
+  const hi = lang === "hi";
   return (
     <div className="w-full my-10">
       <div className="mb-5">
         <h2 className="text-xl font-medium tracking-tight text-gray-950 mb-2">
-          Compliance and Security
+          {hi ? "Compliance और Security" : "Compliance and Security"}
         </h2>
         <p className="text-[14px] text-gray-600 leading-relaxed font-normal mb-6">
-          All of this is being built with privacy, security and compliance in mind. Our implementation plans account for the DPDP Act, IT Act, 2000 and India Stack privacy protocols, with ISO/IEC 27001 as a security target. They also include user consent, data governance and operational safeguards.
+          {hi
+            ? "यह सब privacy, security और compliance को ध्यान में रखकर बनाया जा रहा है। हमारी implementation योजनाएं DPDP Act, IT Act, 2000 और India Stack privacy protocols के अनुरूप हैं, जिसमें ISO/IEC 27001 सुरक्षा लक्ष्य के रूप में शामिल है। इसमें user consent, data governance और operational safeguards भी शामिल हैं।"
+            : "All of this is being built with privacy, security and compliance in mind. Our implementation plans account for the DPDP Act, IT Act, 2000 and India Stack privacy protocols, with ISO/IEC 27001 as a security target. They also include user consent, data governance and operational safeguards."}
         </p>
 
         {/* Monochrome Compliance & Standards Logos (Prominent, crisp, optimal size above the separator line) */}
