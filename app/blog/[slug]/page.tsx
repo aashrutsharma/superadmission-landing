@@ -18,9 +18,26 @@ export async function generateMetadata({ params }: PageProps) {
   const { slug } = await params;
   const result = getPostBySlug(slug);
   if (!result) return {};
+  const bgs = ["morning", "afternoon", "evening", "hero"];
+  const hash = slug.split("").reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
+  const bg = bgs[hash % bgs.length];
+  const ogImage = `/api/og?title=${encodeURIComponent(result.frontmatter.title)}&bg=${bg}`;
   return {
     title: `${result.frontmatter.title} | Superadmission Blog`,
     description: result.frontmatter.excerpt,
+    alternates: { canonical: `/blog/${slug}` },
+    openGraph: {
+      title: result.frontmatter.title,
+      description: result.frontmatter.excerpt,
+      type: "article",
+      images: [{ url: ogImage, width: 1200, height: 630 }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: result.frontmatter.title,
+      description: result.frontmatter.excerpt,
+      images: [ogImage],
+    },
   };
 }
 
