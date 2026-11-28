@@ -1,10 +1,16 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Suspense } from "react";
 import "./globals.css";
 import Sidebar from "@/components/Sidebar";
 import { ViewModeProvider } from "@/lib/view-mode";
 
 const SITE_URL = "https://superadmission.com";
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+};
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -36,6 +42,15 @@ export const metadata: Metadata = {
   alternates: {
     canonical: "/",
   },
+  icons: {
+    icon: [
+      { url: "/images/Superadmission_Icon_New.png", type: "image/png" },
+      { url: "/images/icon-light.png", media: "(prefers-color-scheme: light)", type: "image/png" },
+      { url: "/images/icon-dark.png", media: "(prefers-color-scheme: dark)", type: "image/png" },
+    ],
+    shortcut: "/images/Superadmission_Icon_New.png",
+    apple: "/images/Superadmission_Icon_New.png",
+  },
   openGraph: {
     type: "website",
     locale: "en_IN",
@@ -47,9 +62,9 @@ export const metadata: Metadata = {
       "Unifying 40+ counselling authorities and 58,000+ institutions for 4.5 crore+ students across India.",
     images: [
       {
-        url: "/images/overview-clean-4.jpg",
-        width: 1376,
-        height: 768,
+        url: "/api/og?title=Digital+Public+Infrastructure+for+Indian+College+Admissions&bg=hero",
+        width: 1200,
+        height: 630,
         alt: "Superadmission — Unified Indian College Admissions Infrastructure",
       },
     ],
@@ -59,7 +74,7 @@ export const metadata: Metadata = {
     title: "Superadmission — Digital Public Infrastructure for Indian College Admissions",
     description:
       "Building the UPI of admissions: one workspace, Aadhaar & DigiLocker verification, PraveshAI, and Manifest.",
-    images: ["/images/overview-clean-4.jpg"],
+    images: ["/api/og?title=Digital+Public+Infrastructure+for+Indian+College+Admissions&bg=hero"],
   },
   robots: {
     index: true,
@@ -119,13 +134,13 @@ export default function RootLayout({
         />
         <Suspense fallback={null}>
           <ViewModeProvider>
-            {/* Outer Wrapper: Centers the entire two-column site horizontally on the screen */}
-            <div className="min-h-screen bg-white flex justify-center w-full">
-              <div className="w-full max-w-[960px] flex min-h-screen relative">
-                {/* Left Sidebar: Sticky within the centered container */}
+            {/* Outer Wrapper: Centers the entire layout across mobile, tablet, laptop & big displays */}
+            <div className="min-h-screen bg-white flex justify-center w-full overflow-x-clip">
+              <div className="w-full max-w-[960px] xl:max-w-[1040px] 2xl:max-w-[1120px] flex flex-col md:flex-row min-h-screen relative">
+                {/* Navigation: Sticky Top Bar + Drawer on mobile, Sticky Sidebar on md+ */}
                 <Sidebar />
-                {/* Right Content Area: Adjacent to the sidebar within the centered container */}
-                <main className="flex-1 min-h-screen border-l border-gray-200/80 px-8 sm:px-11 py-10 bg-white max-w-[695px]">
+                {/* Right Content Area: Fluid across mobile/tablet, centered reading measure on desktop/4K */}
+                <main className="flex-1 min-w-0 w-full min-h-screen md:border-l md:border-gray-200/80 px-4 sm:px-7 md:px-8 lg:px-11 py-6 sm:py-8 md:py-10 bg-white md:max-w-[730px] xl:max-w-[768px] 2xl:max-w-[848px]">
                   {children}
                 </main>
               </div>

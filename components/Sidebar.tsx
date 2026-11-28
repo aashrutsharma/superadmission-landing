@@ -7,7 +7,7 @@ import { useState, useEffect, useMemo } from "react";
 import LineSidebar from "./LineSidebar";
 import { useViewMode } from "@/lib/view-mode";
 import { PiTextAa, PiPlus, PiMinus, PiTranslate, PiMarkdownLogo } from "react-icons/pi";
-import { Gamepad2, BookOpen, Loader2, MailCheck, X } from "lucide-react";
+import { Gamepad2, BookOpen, Loader2, MailCheck, X, Menu } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 
 declare global {
@@ -129,6 +129,9 @@ export default function Sidebar({ tocItems: customTocItems }: SidebarProps = {})
   // Founders Note card & modal state
   const [noteCardVisible, setNoteCardVisible] = useState(true);
   const [noteModalOpen, setNoteModalOpen] = useState(false);
+
+  // Mobile drawer state
+  const [mobileOpen, setMobileOpen] = useState(false);
 
   useEffect(() => {
     if (!foundersModalOpen) return;
@@ -293,17 +296,22 @@ export default function Sidebar({ tocItems: customTocItems }: SidebarProps = {})
 
   const handleTocClick = (_index: number, item: TOCItem | string) => {
     const id = typeof item === "string" ? item : item.id;
+    setMobileOpen(false);
     const el = document.getElementById(id);
     if (el) {
       el.scrollIntoView({ behavior: "smooth", block: "start" });
     }
   };
 
-  return (
-    <aside className="w-[265px] min-w-[265px] h-screen sticky top-0 self-start bg-white overflow-hidden flex flex-col px-8 pt-9 pb-6 select-none shrink-0 z-30">
+  const sidebarBody = (
+    <>
       <div className="flex-1 min-h-0 overflow-y-auto pr-1 -mr-1">
         {/* Brand: Crisp vector wordmark */}
-        <Link href="/" className="inline-flex items-center justify-start self-start mb-6 mt-1 no-underline max-w-full">
+        <Link
+          href="/"
+          onClick={() => setMobileOpen(false)}
+          className="inline-flex items-center justify-start self-start mb-6 mt-1 no-underline max-w-full"
+        >
           <Image
             src="/images/Superadmission_New Wordmark_Device.svg"
             alt="Superadmission"
@@ -444,7 +452,10 @@ export default function Sidebar({ tocItems: customTocItems }: SidebarProps = {})
                 <button
                   key={link.label}
                   type="button"
-                  onClick={() => setFoundersModalOpen(true)}
+                  onClick={() => {
+                    setMobileOpen(false);
+                    setFoundersModalOpen(true);
+                  }}
                   className="flex items-center gap-1.5 text-gray-500 hover:text-gray-900 text-[13px] py-1 font-normal transition-colors leading-normal cursor-pointer text-left bg-transparent border-none"
                 >
                   <span>{lang === "hi" ? link.labelHi : link.label}</span>
@@ -458,6 +469,7 @@ export default function Sidebar({ tocItems: customTocItems }: SidebarProps = {})
                 href={link.href}
                 target="_blank"
                 rel="noopener noreferrer"
+                onClick={() => setMobileOpen(false)}
                 className="flex items-center gap-1.5 text-gray-500 hover:text-gray-900 text-[13px] py-1 font-normal transition-colors leading-normal"
               >
                 <span>{lang === "hi" ? link.labelHi : link.label}</span>
@@ -467,6 +479,7 @@ export default function Sidebar({ tocItems: customTocItems }: SidebarProps = {})
               <Link
                 key={link.href}
                 href={link.href}
+                onClick={() => setMobileOpen(false)}
                 className={`flex items-center gap-1.5 text-[13px] py-1 transition-colors relative leading-normal ${
                   isActive ? "text-[#111] font-medium" : "text-gray-500 hover:text-gray-900 font-normal"
                 }`}
@@ -512,7 +525,10 @@ export default function Sidebar({ tocItems: customTocItems }: SidebarProps = {})
           <div className="flex items-start justify-between gap-2">
             <button
               type="button"
-              onClick={() => setNoteModalOpen(true)}
+              onClick={() => {
+                setMobileOpen(false);
+                setNoteModalOpen(true);
+              }}
               className="text-left cursor-pointer group flex-1 min-w-0 bg-transparent border-none p-0"
             >
               <p className="text-[11.5px] font-semibold text-gray-950 group-hover:text-[#9e790d] transition-colors leading-snug">
@@ -645,7 +661,7 @@ export default function Sidebar({ tocItems: customTocItems }: SidebarProps = {})
               >
                 <X className="w-4 h-4" />
               </button>
-              <div className="flex-1 overflow-y-auto p-2 sm:p-4 min-h-[520px]">
+              <div className="flex-1 overflow-y-auto p-2 sm:p-4 min-h-[420px] sm:min-h-[520px]">
                 <div style={{ width: "100%", height: "100%", overflow: "scroll" }} id="my-cal-inline-15min" />
               </div>
             </motion.div>
@@ -660,7 +676,7 @@ export default function Sidebar({ tocItems: customTocItems }: SidebarProps = {})
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2 }}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 backdrop-blur-[2px] p-4"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 backdrop-blur-[2px] p-3 sm:p-4"
             onClick={() => setNoteModalOpen(false)}
           >
             <motion.div
@@ -698,6 +714,81 @@ export default function Sidebar({ tocItems: customTocItems }: SidebarProps = {})
           </motion.div>
         )}
       </AnimatePresence>
-    </aside>
+    </>
+  );
+
+  return (
+    <>
+      {/* Mobile & Small Tablet Sticky Header (< 768px) */}
+      <header className="md:hidden sticky top-0 z-40 w-full bg-white/95 backdrop-blur-sm border-b border-gray-200/80 px-4 sm:px-6 h-14 flex items-center justify-between shrink-0">
+        <Link href="/" className="inline-flex items-center no-underline">
+          <Image
+            src="/images/Superadmission_New Wordmark_Device.svg"
+            alt="Superadmission"
+            width={156}
+            height={20}
+            unoptimized
+            className="h-[20px] w-auto object-contain object-left"
+            priority
+          />
+        </Link>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setLang(lang === "en" ? "hi" : "en")}
+            aria-label="Toggle language"
+            className="h-8 px-2.5 rounded-[4px] border border-gray-200 bg-white text-[11px] font-medium text-gray-700 hover:bg-gray-50 transition-colors cursor-pointer"
+          >
+            {lang === "en" ? "हिन्दी" : "EN"}
+          </button>
+          <button
+            type="button"
+            onClick={() => setMobileOpen(true)}
+            aria-label="Open navigation menu"
+            className="h-8 w-8 rounded-[4px] border border-gray-200 bg-white text-gray-700 hover:bg-gray-50 flex items-center justify-center transition-colors cursor-pointer"
+          >
+            <Menu className="w-4 h-4" />
+          </button>
+        </div>
+      </header>
+
+      {/* Mobile Slide-Over Navigation Drawer (< 768px) */}
+      <AnimatePresence>
+        {mobileOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.18 }}
+            className="fixed inset-0 z-50 md:hidden bg-black/40 backdrop-blur-[1.5px] flex justify-start"
+            onClick={() => setMobileOpen(false)}
+          >
+            <motion.aside
+              initial={{ x: "-100%" }}
+              animate={{ x: 0 }}
+              exit={{ x: "-100%" }}
+              transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+              onClick={(e) => e.stopPropagation()}
+              className="w-[285px] max-w-[85vw] h-full bg-white shadow-2xl flex flex-col px-6 pt-5 pb-6 select-none relative"
+            >
+              <button
+                type="button"
+                onClick={() => setMobileOpen(false)}
+                aria-label="Close navigation menu"
+                className="absolute top-4 right-4 p-1.5 rounded-[4px] text-gray-400 hover:text-gray-900 hover:bg-gray-100 transition-colors cursor-pointer z-10"
+              >
+                <X className="w-4 h-4" />
+              </button>
+              {sidebarBody}
+            </motion.aside>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Tablet, Laptop, MacBook & Big Display Sticky Sidebar (768px+) */}
+      <aside className="hidden md:flex md:w-[228px] md:min-w-[228px] lg:w-[260px] lg:min-w-[260px] xl:w-[272px] xl:min-w-[272px] h-screen sticky top-0 self-start bg-white overflow-hidden flex-col md:px-5 lg:px-7 xl:px-8 pt-8 lg:pt-9 pb-6 select-none shrink-0 z-30">
+        {sidebarBody}
+      </aside>
+    </>
   );
 }

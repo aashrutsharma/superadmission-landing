@@ -32,7 +32,7 @@ export default function Footer() {
         </div>
 
         {/* Right 3 Navigation Columns */}
-        <div className="grid grid-cols-3 gap-8 sm:gap-12 md:gap-14 flex-1 max-w-[420px]">
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-6 sm:gap-10 md:gap-14 flex-1 max-w-[440px]">
           {/* Column 1: PRODUCT */}
           <div className="flex flex-col gap-2">
             <span className="text-xs font-medium text-gray-400 mb-1">

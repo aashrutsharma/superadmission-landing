@@ -122,7 +122,7 @@ export default function Home() {
         <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/20 to-transparent pointer-events-none" />
 
         {/* Hero Content overlaid on Video */}
-        <div className="relative z-10 p-7 sm:p-9 flex flex-col justify-between min-h-[420px] sm:min-h-[460px]">
+        <div className="relative z-10 p-5 sm:p-7 md:p-9 flex flex-col justify-between min-h-[340px] sm:min-h-[420px] md:min-h-[460px]">
           {/* Top: Announcement Pill */}
           <div className="w-fit">
             <AnnouncementPill
@@ -134,8 +134,8 @@ export default function Home() {
           </div>
 
           {/* Bottom: Heading, Subtitle & Founders CTA */}
-          <div className="mt-auto pt-10">
-            <h1 className="text-[30px] sm:text-[34px] md:text-[36px] font-medium tracking-tight text-white leading-[1.2] mb-3 max-w-xl drop-shadow-[0_2px_8px_rgba(0,0,0,0.55)]">
+          <div className="mt-auto pt-8 sm:pt-10">
+            <h1 className="text-[24px] sm:text-[32px] md:text-[36px] font-medium tracking-tight text-white leading-[1.2] mb-3 max-w-xl drop-shadow-[0_2px_8px_rgba(0,0,0,0.55)]">
               {hi
                 ? "दुनिया के सबसे बड़े admissions ecosystem के लिए Digital Public Infrastructure का निर्माण।"
                 : "Building Digital Public Infrastructure for the world's largest admissions ecosystem."}
@@ -341,7 +341,7 @@ export default function Home() {
               animation: "upiGlowPulse 5.5s ease-in-out infinite",
             }}
           />
-          <p className="relative text-[26px] sm:text-[31px] font-semibold tracking-[-0.025em] text-gray-950 leading-[1.22]">
+          <p className="relative text-[22px] sm:text-[28px] md:text-[31px] font-semibold tracking-[-0.025em] text-gray-950 leading-[1.22]">
             {hi ? (
               <>
                 <span>हम बना रहे हैं admissions का </span>

@@ -56,7 +56,7 @@ export default function RepositoryBreakdownChart() {
     const option: echarts.EChartsOption = {
       backgroundColor: "transparent",
       animationDuration: 650,
-      grid: { top: 10, right: 64, bottom: 18, left: 148, containLabel: false },
+      grid: { top: 10, right: 92, bottom: 18, left: 6, containLabel: true },
       tooltip: {
         trigger: "axis",
         axisPointer: { type: "shadow" },
@@ -140,8 +140,11 @@ export default function RepositoryBreakdownChart() {
     chart.setOption(option);
     const onResize = () => chart.resize();
     window.addEventListener("resize", onResize);
+    const ro = new ResizeObserver(onResize);
+    ro.observe(chartRef.current);
     return () => {
       window.removeEventListener("resize", onResize);
+      ro.disconnect();
       chart.dispose();
     };
   }, []);
