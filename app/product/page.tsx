@@ -834,9 +834,9 @@ export default function ProductPage() {
           </div>
         </div>
 
-        {/* Post-Blur Explanatory Note (Borderless) with Aashrut Signature & Seamless Blended Artwork */}
-        <div className="mt-6 w-full bg-white">
-          <div className="pt-2 pb-5 bg-white">
+        {/* Post-Blur Explanatory Note in barely-visible container with Aashrut Signature & Top-Blended Artwork */}
+        <div className="mt-6 w-full rounded-[4px] overflow-hidden border border-gray-200/70 bg-white">
+          <div className="px-6 pt-6 pb-4 sm:px-8 sm:pt-7 sm:pb-5 bg-white">
             <div className="space-y-3 text-[13.5px] leading-[1.7] text-gray-600 font-normal max-w-[610px]">
               <p>
                 {hi
@@ -876,23 +876,20 @@ export default function ProductPage() {
             </div>
           </div>
 
-          <div
-            className="relative w-full -mt-3 overflow-hidden"
-            style={{
-              maskImage:
-                "linear-gradient(to bottom, transparent 0%, black 22%, black 88%, transparent 100%), linear-gradient(to right, transparent 0%, black 6%, black 94%, transparent 100%)",
-              maskComposite: "intersect",
-              WebkitMaskImage:
-                "linear-gradient(to bottom, transparent 0%, black 22%, black 88%, transparent 100%), linear-gradient(to right, transparent 0%, black 6%, black 94%, transparent 100%)",
-              WebkitMaskComposite: "source-in",
-            }}
-          >
+          <div className="relative w-full -mt-4">
             <Image
               src="/images/overview-clean-4.jpg"
               alt="Garden Pavilion"
               width={1376}
               height={768}
               className="w-full h-auto block"
+            />
+            <div
+              className="pointer-events-none absolute inset-x-0 top-0 h-[38%]"
+              style={{
+                background:
+                  "linear-gradient(to bottom, #ffffff 0%, rgba(255,255,255,0.78) 28%, rgba(255,255,255,0) 100%)",
+              }}
             />
           </div>
         </div>
