@@ -1,4 +1,6 @@
 import Footer from "@/components/Footer";
+import AgentSwitch from "@/components/AgentSwitch";
+import { PRICING_MDX } from "@/lib/page-mdx";
 
 const pricingTiers = [
   {
@@ -56,6 +58,7 @@ const pricingTiers = [
 
 export default function PricingPage() {
   return (
+    <AgentSwitch markdown={PRICING_MDX}>
     <div className="w-full">
       {/* Header */}
       <div className="mb-10">
@@ -149,5 +152,6 @@ export default function PricingPage() {
         <Footer />
       </div>
     </div>
+    </AgentSwitch>
   );
 }

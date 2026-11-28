@@ -1,13 +1,21 @@
 import Footer from "@/components/Footer";
+import AgentSwitch from "@/components/AgentSwitch";
 import { getAllPosts } from "@/lib/mdx";
 import Link from "next/link";
 import { Plus } from "lucide-react";
 
 export default function BlogPage() {
   const posts = getAllPosts();
+  const blogMdx = `# Superadmission Blog\n\nThinking about India's higher education infrastructure, admissions systems, and the technology to fix them.\n\n${posts
+    .map(
+      (p) =>
+        `## [${p.frontmatter.title}](/blog/${p.slug})\n${p.frontmatter.excerpt}\n*${p.frontmatter.author || "Superadmission Team"} · ${p.frontmatter.date} · ${p.frontmatter.readTime}*`
+    )
+    .join("\n\n")}`;
 
   return (
-    <div className="w-full">
+    <AgentSwitch markdown={blogMdx}>
+      <div className="w-full">
       {/* Header */}
       <div className="mb-10">
         <div className="flex items-center justify-between mb-2">
@@ -79,5 +87,6 @@ export default function BlogPage() {
         <Footer />
       </div>
     </div>
+    </AgentSwitch>
   );
 }

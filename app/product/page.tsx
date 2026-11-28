@@ -4,6 +4,8 @@ import Image from "next/image";
 import { useState } from "react";
 import Footer from "@/components/Footer";
 import RepositoryBreakdownChart from "@/components/RepositoryBreakdownChart";
+import AgentMarkdownView from "@/components/AgentMarkdownView";
+import { PRODUCT_MDX } from "@/lib/page-mdx";
 import { useViewMode } from "@/lib/view-mode";
 import {
   PiKey,
@@ -118,8 +120,12 @@ function PreviewScreenshot({
 }
 
 export default function ProductPage() {
-  const { lang } = useViewMode();
+  const { mode, lang } = useViewMode();
   const hi = lang === "hi";
+
+  if (mode === "agent") {
+    return <AgentMarkdownView content={PRODUCT_MDX} />;
+  }
 
   return (
     <div className="w-full">

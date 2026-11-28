@@ -137,3 +137,131 @@ Whether you're a student, a parent, someone from a college administration or cou
 
 +919717490005 (Messages anytime just a small request to avoid calls at odd hours)
 `;
+
+export const PRODUCT_MDX = `# Superadmission Suite — Product Overview
+
+Dashboard brings supported counselling streams into a single workspace. Students can review each counselling's progress, check recent activity, see all their documents, and continue to choice filling.
+
+## Dashboard
+
+* **Single Sign On (SSO):** Sign in using Aadhaar. Identifies eligible supported counselling streams and displays them in the counselling switcher bar. During onboarding, students give DigiLocker permission once to fetch verified documents issued by participating authorities.
+* **Counselling Switcher:** View each counselling's progress, requirements, activity, and saved choices from one place.
+* **Fetch verified documents from DigiLocker:** Access academic records and exam documents issued by participating authorities.
+* **Track admission stages:** Live stage cards for registration, document verification, choice filling, seat allotment, seat acceptance, and reporting.
+* **Activity history:** Timestamped log with unique commit code, source, time spent, update log, and PDF export.
+* **All documents:** Organized view of identity documents, academic records, scorecards, and counselling certificates.
+* **Fill and organize college choices:** Search, filter, add programs, reorder preferences, and export to Google Sheets with autosave.
+
+## PraveshAI — Domain-Grounded Agentic AI
+
+PraveshAI is a domain-specific admissions intelligence system bringing together student profiles, verified counselling data, Indian admission rules, and intelligent workflows.
+
+* **Personalised Admissions Guidance:** Uses rank, exam scores, category, domicile, counselling stream, and saved preferences.
+* **Seat Allocation Simulation & Scenario Analysis:** Simulates allotments by counselling round including Float, Slide, and Freeze comparisons.
+* **Draft choice lists:** Generates downloadable preference drafts without modifying saved choices.
+* **OCR and Intelligent Document Processing (IDP):** Extracts and structures scorecards, certificates, brochures, and seat matrices, flagging missing or inconsistent fields.
+* **Document and rule guidance:** Explains eligibility, quotas, certificate rules, and verification steps.
+* **Email drafting & Calendar planning:** Prepares drafts in Gmail/Mail and schedules deadlines in Google Calendar / Microsoft To-Do with explicit user consent.
+* **Student-controlled actions:** Clearing or deleting preferences requires PIN confirmation.
+
+### How Superadmission AI Is Built Differently
+* **Answers Based Only on Verified Data** (no hallucinations or unverified scrapes)
+* **Zero Unauthorized Actions** (human-in-the-loop approval)
+* **100% Domain-Locked to Education**
+* **Trained on Indian Reservation & Counselling Rules**
+* **Unbiased Advice With Clear Reasoning** (zero paid promotions or lead-gen commissions)
+
+## Fully Digital Spot/Mop-Up Rounds
+
+A fully digital system for conducting spot rounds with online participation, live seat availability, real-time allotment tracking, and timestamped admission records—eliminating mandatory physical travel with original documents and Demand Drafts.
+
+> Currently under active research & regulatory alignment. Contact Aashrut Sharma (Product & Strategy | Co-founder) at aashrut@superadmission.com.
+
+## Manifest — Superadmission College Repository
+
+The information and database layer of Superadmission: a cumulative, open-source repository of all degree-granting higher education institutions in India.
+
+* **Institutional Profiles:** 80+ structured data fields sourced from official government databases and institutions.
+* **Centralised Admission Rules:** Consolidated eligibility, reservation, and category-wise rules.
+* **Independent & Unbiased Information:** Zero paid rankings, sponsored placements, or lead-gen commissions.
+* **Verified Data Layer & Agent-Accessible Infrastructure:** Machine-readable institutional knowledge base for AI agents and search systems.
+`;
+
+export const STATE_OF_ADMISSIONS_MDX = `# Open Socio-Academic Overview of Indian Higher Education Admissions
+
+## Numbers Defining the Admission Authorities
+
+* **64,756** Registered institutions (1,289 universities, 48,246 colleges, 15,221 standalone institutions — AISHE 2023-24)
+* **4.46 Cr** Students enrolled in higher education (2022-23, AISHE; 4.50 Cr in 2023-24)
+* **40+** Major central and state counselling authorities
+* **1.5 Cr+** Applications each cycle across national and state entrance exams and counselling
+
+## Lack of Reliable Guidance
+
+An estimated 5,000–15,000+ domestic admission consultants operate across NEET, JEE/JoSAA, CUET, and management-quota admissions across local consultancies, seasonal counsellors, YouTube/Telegram channels, and referral networks.
+
+## Stress & Mental Health Impact
+
+* **86.0%** of competitive exam aspirants report high academic stress, **87.0%** report high parental pressure, and **57.7%** report low general well-being.
+* **63.8%** of medical entrance aspirants report depressive symptoms, **82.0%** anxiety, and **51.3%** stress on DASS-21.
+
+> Research Note by Unnati Vijay (Research Lead | Co-founder) — unnati@superadmission.com
+
+## Enrolment Growth & 2035 Capacity Requirements
+
+* NEP 2020 targets **50% GER by 2035** (up from 30.0% in 2023-24).
+* System capacity must expand from 4.5 crore to ~7.5–8.0 crore students (~1.7x volume; 7–10+ crore annual applications).
+
+## Reservations & Multi-Layered Seat Allocation
+
+Indian seat allotment simultaneously applies overlapping vertical categories, state domicile quotas, horizontal sub-quotas, and supernumerary pools across 40+ authorities.
+
+## Seats Left Vacant Across Major Counselling Systems
+
+Disconnected timelines, late-round withdrawals, and physical spot-round barriers leave thousands of engineering, medical, and central university seats vacant each year despite lakhs of eligible applicants.
+
+## Institution Growth Timeline
+
+Registered institutions grew ~25.7% from 51,534 (2014-15) to 64,756 (2023-24).
+
+## Sources & Citations
+
+Includes AISHE 2023-24 (PIB Release ID 2282525), MCC NEET-UG 2026 Special Stray Round data, NTA Press Releases, AICTE Intake & Enrolment Dashboard, and University of Delhi UG CSAS Vacant Seat Matrices.
+`;
+
+export const PRICING_MDX = `# Pricing — Superadmission
+
+Free for students. Built to scale with institutions.
+
+## Students — Free
+* Full access to PraveshAI guidance
+* Counselling status tracker
+* Document checklist and verification status
+* Manifest college search and comparison
+* Live spot round status viewer
+* No account required for basic search
+
+## Institutions — On request
+* Verified seat matrix listing on Manifest
+* Integration with Superadmission student verification
+* Spot round participation for digitised allocation
+* Admission data dashboard and reporting
+* DigiLocker and APAAR document pull for verified applicants
+* Dedicated onboarding and support
+
+## Counselling Authorities — On request
+* Full Digital Spot Round environment
+* Shared student verification layer (Aadhaar + APAAR)
+* Interoperable rank and document sharing with other bodies
+* Real-time seat matrix and allocation engine
+* Full audit trail with export
+* Policy and legal compliance review included
+
+Contact: hello@superadmission.com
+`;
+
+export const CHANGELOG_MDX = `# Newstand & Changelog — Superadmission
+
+Updates, releases, and milestones from the Superadmission team.
+`;
+

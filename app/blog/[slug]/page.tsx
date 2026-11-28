@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getAllPosts, getPostBySlug } from '@/lib/mdx';
 import Footer from '@/components/Footer';
+import AgentSwitch from '@/components/AgentSwitch';
 
 interface PageProps {
   params: Promise<{ slug: string }>;
@@ -32,8 +33,10 @@ export default async function BlogPostPage({ params }: PageProps) {
   }
 
   const { frontmatter, content } = result;
+  const articleMarkdown = `# ${frontmatter.title}\n\n${frontmatter.excerpt ? `> ${frontmatter.excerpt}\n\n` : ""}*By ${frontmatter.author || "Superadmission Team"}${frontmatter.date ? ` · ${frontmatter.date}` : ""}${frontmatter.readTime ? ` · ${frontmatter.readTime}` : ""}*\n\n${content}`;
 
   return (
+    <AgentSwitch markdown={articleMarkdown}>
     <article className="w-full">
       {/* Breadcrumb */}
       <nav className="flex items-center gap-1.5 text-xs text-gray-400 mb-6 font-normal">
@@ -115,5 +118,6 @@ export default async function BlogPostPage({ params }: PageProps) {
         <Footer />
       </div>
     </article>
+    </AgentSwitch>
   );
 }

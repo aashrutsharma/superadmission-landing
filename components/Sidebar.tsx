@@ -40,29 +40,29 @@ const navLinks = [
 
 const tocByRoute: Record<string, TOCItem[]> = {
   "/": [
-    { id: "mission", label: "Mission" },
-    { id: "what-we-do", label: "What we do" },
-    { id: "what-are-we-building", label: "What we are building" },
-    { id: "in-production", label: "In production" },
-    { id: "questions", label: "Questions" },
+    { id: "mission", label: "Overview" },
+    { id: "what-we-do", label: "Problem" },
+    { id: "what-are-we-building", label: "UPI of Admissions" },
+    { id: "in-production", label: "Benchmarks" },
+    { id: "questions", label: "FAQs" },
     { id: "writing", label: "Writing" },
-    { id: "careers", label: "Get in touch" },
+    { id: "careers", label: "Contact" },
   ],
   "/product": [
     { id: "dashboard", label: "Dashboard" },
-    { id: "assistant", label: "Admissions Assistant" },
+    { id: "assistant", label: "PraveshAI" },
     { id: "spot-round", label: "Digital Spot Round" },
-    { id: "repository", label: "College Repository" },
+    { id: "repository", label: "Manifest" },
   ],
   "/state-of-admissions": [
-    { id: "benchmarks", label: "Ecosystem" },
-    { id: "guidance-gaps", label: "Guidance gaps" },
-    { id: "students", label: "Students" },
-    { id: "growth", label: "Growth projections" },
+    { id: "benchmarks", label: "Numbers" },
+    { id: "guidance-gaps", label: "Guidance" },
+    { id: "students", label: "Student Stress" },
+    { id: "growth", label: "2035 Growth" },
     { id: "reservations", label: "Reservations" },
-    { id: "seat-wastage", label: "Seat wastage" },
+    { id: "seat-wastage", label: "Vacant Seats" },
     { id: "institutions", label: "Institutions" },
-    { id: "accessibility", label: "Accessibility" },
+    { id: "accessibility", label: "Research Note" },
     { id: "sources", label: "Sources" },
   ],
   "/blog": [],
@@ -72,29 +72,29 @@ const tocByRoute: Record<string, TOCItem[]> = {
 
 const tocByRouteHi: Record<string, TOCItem[]> = {
   "/": [
-    { id: "mission", label: "मिशन" },
-    { id: "what-we-do", label: "हम क्या करते हैं" },
-    { id: "what-are-we-building", label: "हम क्या बना रहे हैं" },
-    { id: "in-production", label: "प्रोडक्शन में" },
+    { id: "mission", label: "परिचय" },
+    { id: "what-we-do", label: "समस्या" },
+    { id: "what-are-we-building", label: "Admissions का UPI" },
+    { id: "in-production", label: "मानक व आंकड़े" },
     { id: "questions", label: "सवाल-जवाब" },
     { id: "writing", label: "लेख" },
-    { id: "careers", label: "संपर्क करें" },
+    { id: "careers", label: "संपर्क" },
   ],
   "/product": [
     { id: "dashboard", label: "Dashboard" },
-    { id: "assistant", label: "Admissions Assistant" },
+    { id: "assistant", label: "PraveshAI" },
     { id: "spot-round", label: "Digital Spot Round" },
-    { id: "repository", label: "College Repository" },
+    { id: "repository", label: "Manifest" },
   ],
   "/state-of-admissions": [
-    { id: "benchmarks", label: "Ecosystem" },
-    { id: "guidance-gaps", label: "Guidance की कमी" },
-    { id: "students", label: "Students" },
-    { id: "growth", label: "Growth अनुमान" },
-    { id: "reservations", label: "Reservation" },
+    { id: "benchmarks", label: "मुख्य आंकड़े" },
+    { id: "guidance-gaps", label: "मार्गदर्शन" },
+    { id: "students", label: "छात्र तनाव" },
+    { id: "growth", label: "2035 लक्ष्य" },
+    { id: "reservations", label: "आरक्षण" },
     { id: "seat-wastage", label: "खाली सीटें" },
     { id: "institutions", label: "संस्थान" },
-    { id: "accessibility", label: "Accessibility" },
+    { id: "accessibility", label: "शोध पत्र" },
     { id: "sources", label: "स्रोत" },
   ],
   "/blog": [],
@@ -329,11 +329,18 @@ export default function Sidebar({ tocItems: customTocItems }: SidebarProps = {})
             For Everyone
           </button>
           <button
-            onClick={() => setMode("agent")}
-            className={`flex items-center gap-1.5 px-2.5 py-0.5 text-[11.5px] font-medium rounded-[3px] transition-all cursor-pointer ${
-              mode === "agent"
-                ? "bg-white text-gray-900 shadow-2xs"
-                : "text-gray-500 hover:text-gray-900 bg-transparent"
+            type="button"
+            disabled={lang === "hi"}
+            onClick={() => {
+              if (lang !== "hi") setMode("agent");
+            }}
+            title={lang === "hi" ? "Agent mode is available in English" : "Switch to Agent Markdown view"}
+            className={`flex items-center gap-1.5 px-2.5 py-0.5 text-[11.5px] font-medium rounded-[3px] transition-all ${
+              lang === "hi"
+                ? "text-gray-400 opacity-45 cursor-not-allowed bg-transparent"
+                : mode === "agent"
+                ? "bg-white text-gray-900 shadow-2xs cursor-pointer"
+                : "text-gray-500 hover:text-gray-900 bg-transparent cursor-pointer"
             }`}
           >
             {/* Extremely smooth & seamless rotating icon slider */}
@@ -415,14 +422,14 @@ export default function Sidebar({ tocItems: customTocItems }: SidebarProps = {})
                         <button
                           type="submit"
                           disabled={playgroundStatus !== "idle"}
-                          className="h-7 px-2.5 rounded-[4px] bg-gray-900 text-white text-[11px] font-medium hover:bg-gray-800 transition-colors cursor-pointer shrink-0 disabled:opacity-70 inline-flex items-center justify-center min-w-[48px]"
+                          className="h-7 px-2.5 rounded-[4px] bg-white border border-gray-300 text-gray-700 text-[11px] font-medium hover:bg-gray-50 hover:border-gray-400 transition-colors cursor-pointer shrink-0 disabled:opacity-70 inline-flex items-center justify-center min-w-[48px]"
                         >
                           {playgroundStatus === "sending" ? (
-                            <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                            <Loader2 className="w-3.5 h-3.5 animate-spin text-gray-700" />
                           ) : playgroundStatus === "sent" ? (
-                            <MailCheck className="w-3.5 h-3.5" />
+                            <MailCheck className="w-3.5 h-3.5 text-gray-700" />
                           ) : (
-                            "Send"
+                            "Apply"
                           )}
                         </button>
                       </motion.form>

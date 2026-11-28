@@ -191,9 +191,47 @@ export default function Home() {
               : "Superadmission is a nationwide project to bring 40+ counselling authorities along with 58,000+ degree granting institutions/colleges and universities on a single centralised platform."}
           </p>
           <p className="text-gray-950 font-medium text-[16px] mt-1">
-            {hi
-              ? "हम बदल रहे हैं कि भारत कैसे college जाता है।"
-              : "We are reimagining how India gets into college."}
+            {(() => {
+              const chakra = (
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  aria-hidden="true"
+                  className="inline-block w-[1.02em] h-[1.02em] align-[-0.14em] mr-1 text-current animate-[spin_18s_linear_infinite]"
+                >
+                  <circle cx="12" cy="12" r="9.75" stroke="currentColor" strokeWidth="1.5" />
+                  <circle cx="12" cy="12" r="1.6" fill="currentColor" />
+                  {Array.from({ length: 24 }).map((_, i) => {
+                    const angle = (i * 15 * Math.PI) / 180;
+                    const x1 = 12 + Math.cos(angle) * 2.1;
+                    const y1 = 12 + Math.sin(angle) * 2.1;
+                    const x2 = 12 + Math.cos(angle) * 9.2;
+                    const y2 = 12 + Math.sin(angle) * 9.2;
+                    return (
+                      <line
+                        key={i}
+                        x1={x1.toFixed(2)}
+                        y1={y1.toFixed(2)}
+                        x2={x2.toFixed(2)}
+                        y2={y2.toFixed(2)}
+                        stroke="currentColor"
+                        strokeWidth="0.75"
+                        strokeLinecap="round"
+                      />
+                    );
+                  })}
+                </svg>
+              );
+              return hi ? (
+                <>
+                  हम बदल रहे हैं कि {chakra}भारत कैसे college जाता है।
+                </>
+              ) : (
+                <>
+                  We are reimagining how {chakra}India gets into college.
+                </>
+              );
+            })()}
           </p>
           <p>
             {hi

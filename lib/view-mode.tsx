@@ -1,6 +1,6 @@
 "use client";
 
-import React, { createContext, useContext, useState, useEffect } from "react";
+import React, { createContext, useContext, useState } from "react";
 import { useSearchParams, useRouter, usePathname } from "next/navigation";
 
 interface ViewModeContextType {
@@ -18,24 +18,22 @@ const ViewModeContext = createContext<ViewModeContextType>({
 });
 
 export function ViewModeProvider({ children }: { children: React.ReactNode }) {
-  const [mode, setModeState] = useState<"everyone" | "agent">("everyone");
-  const [lang, setLangState] = useState<"en" | "hi">("en");
-  const [fading, setFading] = useState(false);
   const searchParams = useSearchParams();
   const router = useRouter();
   const pathname = usePathname();
+  const [lang, setLangState] = useState<"en" | "hi">("en");
+  const [fading, setFading] = useState(false);
 
-  useEffect(() => {
-    const agentParam = searchParams.get("agent");
-    if (agentParam === "1" || agentParam === "true") {
-      setModeState("agent");
-    } else {
-      setModeState("everyone");
-    }
-  }, [searchParams]);
+  const agentParam = searchParams.get("agent");
+  const mode: "everyone" | "agent" =
+    lang === "hi"
+      ? "everyone"
+      : agentParam === "1" || agentParam === "true"
+      ? "agent"
+      : "everyone";
 
   const setMode = (newMode: "everyone" | "agent") => {
-    setModeState(newMode);
+    if (lang === "hi" && newMode === "agent") return;
     const params = new URLSearchParams(searchParams.toString());
     if (newMode === "agent") {
       params.set("agent", "1");
@@ -51,6 +49,15 @@ export function ViewModeProvider({ children }: { children: React.ReactNode }) {
     setFading(true);
     setTimeout(() => {
       setLangState(newLang);
+      if (typeof document !== "undefined") {
+        document.documentElement.lang = newLang;
+      }
+      if (newLang === "hi" && (agentParam === "1" || agentParam === "true")) {
+        const params = new URLSearchParams(searchParams.toString());
+        params.delete("agent");
+        const query = params.toString() ? `?${params.toString()}` : "";
+        router.replace(`${pathname}${query}`, { scroll: false });
+      }
       setFading(false);
     }, 140);
   };
@@ -58,8 +65,8 @@ export function ViewModeProvider({ children }: { children: React.ReactNode }) {
   return (
     <ViewModeContext.Provider value={{ mode, setMode, lang, setLang }}>
       <div
-        className={`w-full transition-opacity duration-200 ease-out ${
-          fading ? "opacity-40" : "opacity-100"
+        className={`transition-opacity duration-200 ease-out ${
+          fading ? "opacity-0" : "opacity-100"
         }`}
       >
         {children}

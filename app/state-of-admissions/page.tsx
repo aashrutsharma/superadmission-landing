@@ -8,12 +8,19 @@ import ReservationFlowDiagram from "@/components/ReservationFlowDiagram";
 import SeatWastageDonutChart from "@/components/SeatWastageDonutChart";
 import InstitutionGrowthChart from "@/components/InstitutionGrowthChart";
 import ParticleMask from "@/components/ParticleMask";
+import AgentMarkdownView from "@/components/AgentMarkdownView";
+import { STATE_OF_ADMISSIONS_MDX } from "@/lib/page-mdx";
 import { Search } from "lucide-react";
 import { useViewMode } from "@/lib/view-mode";
 
 export default function ResearchPage() {
-  const { lang } = useViewMode();
+  const { mode, lang } = useViewMode();
   const hi = lang === "hi";
+
+  if (mode === "agent") {
+    return <AgentMarkdownView content={STATE_OF_ADMISSIONS_MDX} />;
+  }
+
   return (
     <div className="w-full">
       {/* Page Header */}
