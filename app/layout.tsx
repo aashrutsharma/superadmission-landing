@@ -43,13 +43,9 @@ export const metadata: Metadata = {
     canonical: "/",
   },
   icons: {
-    icon: [
-      { url: "/images/Superadmission_Icon_New.png", type: "image/png" },
-      { url: "/images/icon-light.png", media: "(prefers-color-scheme: light)", type: "image/png" },
-      { url: "/images/icon-dark.png", media: "(prefers-color-scheme: dark)", type: "image/png" },
-    ],
-    shortcut: "/images/Superadmission_Icon_New.png",
-    apple: "/images/Superadmission_Icon_New.png",
+    icon: [{ url: "/images/favicon.png", type: "image/png", sizes: "64x64" }],
+    shortcut: "/images/favicon.png",
+    apple: "/apple-icon.png",
   },
   openGraph: {
     type: "website",

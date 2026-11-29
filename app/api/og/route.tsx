@@ -10,9 +10,21 @@ const BG_MAP: Record<string, string> = {
   hero: "overview-hero.jpg",
 };
 
-async function fileToDataUri(filePath: string, mime: string): Promise<string> {
-  const buf = await fs.readFile(filePath);
-  return `data:${mime};base64,${buf.toString("base64")}`;
+async function loadAssetDataUri(
+  fileName: string,
+  mime: string,
+  reqUrl: string
+): Promise<string> {
+  try {
+    const filePath = path.join(process.cwd(), "public", "images", fileName);
+    const buf = await fs.readFile(filePath);
+    return `data:${mime};base64,${buf.toString("base64")}`;
+  } catch {
+    const assetUrl = new URL(`/images/${fileName}`, reqUrl).toString();
+    const res = await fetch(assetUrl);
+    const ab = await res.arrayBuffer();
+    return `data:${mime};base64,${Buffer.from(ab).toString("base64")}`;
+  }
 }
 
 export async function GET(req: NextRequest) {
@@ -24,10 +36,9 @@ export async function GET(req: NextRequest) {
   const bgKey = searchParams.get("bg") || "hero";
   const bgFile = BG_MAP[bgKey] || BG_MAP.hero;
 
-  const imagesDir = path.join(process.cwd(), "public", "images");
   const [bgDataUri, logoDataUri] = await Promise.all([
-    fileToDataUri(path.join(imagesDir, bgFile), "image/jpeg"),
-    fileToDataUri(path.join(imagesDir, "logo-wordmark-light.png"), "image/png"),
+    loadAssetDataUri(bgFile, "image/jpeg", req.url),
+    loadAssetDataUri("logo-wordmark-light.png", "image/png", req.url),
   ]);
 
   const titleFontSize = title.length > 64 ? 32 : title.length > 40 ? 38 : 44;
@@ -51,9 +62,12 @@ export async function GET(req: NextRequest) {
         <img
           src={bgDataUri}
           alt=""
+          width={1200}
+          height={630}
           style={{
             position: "absolute",
-            inset: 0,
+            top: 0,
+            left: 0,
             width: "1200px",
             height: "630px",
             objectFit: "cover",
@@ -64,7 +78,10 @@ export async function GET(req: NextRequest) {
         <div
           style={{
             position: "absolute",
-            inset: 0,
+            top: 0,
+            left: 0,
+            width: "1200px",
+            height: "630px",
             background:
               "linear-gradient(180deg, rgba(10,10,14,0.44) 0%, rgba(10,10,14,0.62) 55%, rgba(10,10,14,0.78) 100%)",
           }}
@@ -85,11 +102,13 @@ export async function GET(req: NextRequest) {
           <img
             src={logoDataUri}
             alt="Superadmission"
+            width={280}
+            height={140}
             style={{
-              height: "52px",
-              width: "auto",
+              width: "280px",
+              height: "140px",
               objectFit: "contain",
-              marginBottom: "24px",
+              marginBottom: "8px",
             }}
           />
           <div
@@ -100,7 +119,8 @@ export async function GET(req: NextRequest) {
               lineHeight: 1.22,
               letterSpacing: "-0.02em",
               maxWidth: "960px",
-              textShadow: "0 2px 18px rgba(0,0,0,0.45)",
+              display: "flex",
+              justifyContent: "center",
             }}
           >
             {title}
@@ -116,6 +136,7 @@ export async function GET(req: NextRequest) {
             fontSize: "18px",
             fontWeight: 500,
             letterSpacing: "0.02em",
+            display: "flex",
           }}
         >
           superadmission.com
